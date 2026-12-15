@@ -1,4 +1,6 @@
 
+
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -38,10 +40,10 @@
   <meta property="og:url" content="https://bewords.ru">
   <meta property="og:type" content="website">
   <link rel="canonical" href="https://bewords.ru">
-  <link rel="preload" as="style" href="styles.css?v=2026-10-05-7">
+  <link rel="preload" as="style" href="styles.css?v=2026-12-15-winter-groves">
   <link rel="preload" as="style" href="fonts/fontawesome/css/all.min.css">
   <!-- ?v= — защита от кэша service worker'а: меняй при каждом деплое -->
-<link rel="stylesheet" href="styles.css?v=2026-10-05-7">
+<link rel="stylesheet" href="styles.css?v=2026-12-15-winter-groves">
   <link rel="stylesheet" href="fonts/fontawesome/css/all.min.css">
 
   <style>
@@ -156,9 +158,6 @@
     padding-top: 50px;
   }
 
-  body.banner-shown .app-header {
-    top: 50px;
-  }
 
   /* Адаптив для мобильных */
   @media (max-width: 480px) {
@@ -188,9 +187,6 @@
       padding-top: 20px;
     }
 
-    body.banner-shown .app-header {
-      top: 20px;
-    }
   }
   
   /* Оптимизация анимаций для мобильных */
@@ -231,18 +227,6 @@ body {
       display: none !important;
     }
   } 
-    /* Header */
-    .info-btn, .theme-toggle { display: none !important; }
-    .settings-btn {
-      background: var(--bg-secondary);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-md);
-      width: 40px; height: 40px;
-      display: flex; align-items: center; justify-content: center;
-      cursor: pointer; transition: all 0.2s ease; color: var(--text-primary);
-    }
-    .settings-btn:hover { background: var(--accent-primary); color: #fff; transform: translateY(-2px); }
-
     /* Keep bulk header visible */
     .words-header {
       position: sticky;
@@ -316,33 +300,17 @@ body {
 </div>
   
 <div class="app-container" style="visibility:hidden">
-    <header class="app-header">
-    <div class="header-content">
-      <div class="logo-title">
-        <a href="/" class="logo-link" onclick="location.reload(); return false;">
-          <img src="app-photos/icons/apple-touch-icon.png" alt="BeWords" class="app-logo">
-        </a>
-        <h1 class="app-title">BeWords</h1>
-      </div>
-      <div class="header-actions">
-        <button class="support-btn" id="supportBtn" data-testid="support-btn" title="Поддержать проект">
-          <i class="fas fa-gift" style="color: #f59e0b; font-size: 1.1rem;"></i>
-        </button>
-        <button class="settings-btn" id="settingsBtn" data-testid="settings-btn" title="Настройки">
-          <i class="fas fa-cog"></i>
-        </button>
-<button id="profileBtn" 
-  class="btn btn-primary" 
-  style="border-radius: 50%; width: 40px; height: 40px; padding: 0;">
-  <i class="fas fa-user"></i>
-</button>
-      </div>
-    </div>
-  </header>
-
   <main class="main-content">
     <!-- Levels + Categories -->
-    <section id="levels" class="content-section active">
+    <section id="dictionary" class="content-section" aria-label="Словарь">
+      <div class="dictionary-tabs-header">
+        <div class="segmented-control dictionary-tabs" role="group" aria-label="Разделы словаря">
+          <button type="button" class="segment-btn active" data-dictionary-tab="levels" aria-controls="levels" aria-pressed="true">Подборки</button>
+          <button type="button" class="segment-btn" data-dictionary-tab="new-words" aria-controls="new-words" aria-pressed="false">Загрузка</button>
+          <button type="button" class="segment-btn" data-dictionary-tab="my-words" aria-controls="my-words" aria-pressed="false">Мои слова</button>
+        </div>
+      </div>
+      <section id="levels" class="dictionary-panel active" aria-label="Подборки">
       <div class="section-header" style="display: flex; justify-content: space-between; align-items: center;">
         <h2>Слова по уровням</h2>
       </div>
@@ -631,48 +599,220 @@ body {
       <!-- Words List (levels or categories) -->
       <div id="wordsContainer" class="words-container hidden">
         <div class="words-header">
-          <button class="back-btn" id="backToLevels" data-testid="back-to-levels">
-            <i class="fas fa-arrow-left"></i>
-            Назад
+          <button type="button" class="back-btn" id="backToLevels" data-testid="back-to-levels" aria-label="Назад к подборкам">
+            <i class="fas fa-arrow-left" aria-hidden="true"></i>
           </button>
           <h3 id="currentLevelTitle">Слова</h3>
-          <div class="level-bulk-actions">
-            <button id="bulkToggleBtn" class="action-text-btn add" data-testid="bulk-toggle-btn" title="Учить все">
-              Учить все
-            </button>
-          </div>
+          <button type="button" id="bulkToggleBtn" class="dictionary-action add" data-testid="bulk-toggle-btn">
+            Добавить все
+          </button>
         </div>
         <div id="wordsList" class="words-list"></div>
       </div>
+      </section>
+
+   <!-- New Words Section -->
+  <section id="new-words" class="dictionary-panel" aria-label="Загрузка" hidden>
+    
+<div id="trUploadContent">
+<div id="translatorWidget" class="translator-card-bob">
+    
+    <div class="tr-widget-heading">
+      <h2>Переводчик</h2>
+      <button id="trHistoryBtn" class="tr-history-button" type="button">
+        <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> История
+      </button>
+    </div>
+
+    <!-- Переключатель языков -->
+    <div class="lang-switcher">
+        <button class="lang-btn" id="trRuBtn" type="button">🇷🇺 Русский</button>
+        <button class="swap-btn" id="trSwapBtn" type="button" title="Поменять местами">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 4l4 4-4 4"></path>
+                <path d="M3 8h18"></path>
+                <path d="M7 20l-4-4 4-4"></path>
+                <path d="M21 16H3"></path>
+            </svg>
+        </button>
+        <button class="lang-btn" id="trEnBtn" type="button">🇬🇧 Английский</button>
+    </div>
+
+    <!-- Поле ввода текста -->
+    <div class="input-area">
+        <textarea class="text-input" id="trInputText" aria-label="Текст для перевода" placeholder="Введи слово или фразу…"></textarea>
+    </div>
+
+    <!-- Кнопка перевода -->
+    <button class="btn-bob" id="trTranslateBtn" type="button">Перевести</button>
+
+    <p id="trInputError" class="tr-message" role="status" hidden></p>
+</div>
+
+    <!-- 2. Заголовок и Современный переключатель (Segmented Control) -->
+    <div class="section-header">
+      <h2>Добавить слова</h2>
+    </div>
+    
+    <div class="segmented-control">
+      <button class="segment-btn active" id="uploadTabSingle" data-tab="single">
+        <i class="fas fa-pen"></i> Вручную
+      </button>
+      <button class="segment-btn" id="uploadTabBulk" data-tab="bulk">
+        <i class="fas fa-list"></i> Списком
+      </button>
+      <button class="segment-btn" id="uploadTabShare" data-tab="share">
+        <i class="fas fa-gift"></i> От друга
+      </button>
+    </div>
+
+    <!-- 3. Вкладка: ВРУЧНУЮ -->
+    <div id="singleAddForm" class="add-word-form">
+      <div class="form-group">
+        <label for="newWord">Английское слово</label>
+        <input type="text" id="newWord" placeholder="Например: apple" autocomplete="off">
+      </div>
+      <div class="form-group">
+        <label for="newTranslation">Перевод</label>
+        <input type="text" id="newTranslation" placeholder="Например: яблоко" autocomplete="off">
+      </div>
+      
+      <!-- Мягкая подсказка вместо красной рамки -->
+      <div class="form-hint">
+        <i class="fas fa-lightbulb"></i>
+        <span>Слово сразу попадёт в ваш словарь и будет доступно для изучения.</span>
+      </div>
+
+      <button class="btn btn-primary add-word-btn" id="addWordBtn">
+        <i class="fas fa-plus"></i> Добавить слово
+      </button>
+    </div>
+
+    <!-- 4. Вкладка: СПИСКОМ -->
+    <div id="bulkAddForm" class="add-word-form" style="display: none;">
+      <div class="form-group">
+        <label for="bulkTextarea">Список слов</label>
+        <textarea id="bulkTextarea" rows="6" placeholder="Например : &#10;&#10;apple : яблоко&#10;run : бег , бегать&#10;cat : кот"></textarea>
+      </div>
+      
+      <div class="form-hint">
+        <i class="fas fa-info-circle"></i>
+        <span>Каждое слово с новой строки. Разделяйте слово и перевод двоеточием (:) или точкой с запятой (;).</span>
+      </div>
+
+      <button class="btn btn-primary add-word-btn" id="bulkAddBtn">
+        <i class="fas fa-download"></i> Добавить список
+      </button>
+    </div>
+
+    <!-- 5. Вкладка: ОТ ДРУГА 🎁 (Сделана максимально понятной) -->
+    <div id="shareAddForm" class="add-word-form" style="display: none;">
+      <div class="form-group">
+        <label for="shareCodeInput">Код от друга</label>
+        <input type="text" id="shareCodeInput" placeholder="Например: A8F-9K2 или SHARE-..." style="text-transform: uppercase; letter-spacing: 1px; font-family: monospace;">
+      </div>
+      
+      <div class="form-hint">
+        <i class="fas fa-users"></i>
+        <span>Вставьте короткий код, который вам прислали, чтобы мгновенно получить готовую подборку слов в свой словарь.</span>
+      </div>
+
+      <button class="btn btn-primary add-word-btn" id="checkShareCodeBtn">
+        <i class="fas fa-check-circle"></i> Проверить и получить
+      </button>
+    </div>
+
+    </div>
+    <section id="trHistory" aria-labelledby="trHistoryTitle" hidden>
+      <header class="tr-screen-heading">
+        <button id="trHistoryBack" class="tr-icon-button" type="button" aria-label="Назад к переводчику">
+          <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+        </button>
+        <h2 id="trHistoryTitle" tabindex="-1">История переводов</h2>
+        <button id="trHistoryClear" class="tr-clear-button" type="button">Очистить</button>
+      </header>
+      <input id="trHistorySearch" class="tr-history-search" type="search" placeholder="Поиск в истории…" aria-label="Поиск в истории переводов">
+      <div id="trHistoryList" class="tr-card-list"></div>
+      <p id="trHistoryEmpty" class="tr-message" role="status" hidden></p>
+    </section>
+      </section>
+      <section id="my-words" class="dictionary-panel" aria-label="Мои слова" hidden>
+        <div id="myWordsOverview">
+          <div class="my-words-toolbar">
+            <input id="myWordsSearch" type="search" placeholder="Поиск слов…" aria-label="Поиск по моим словам">
+            <button id="shareWordsBtn" class="dictionary-action" type="button">
+              <i class="fa-solid fa-arrow-up-from-bracket" aria-hidden="true"></i>
+              Поделиться
+            </button>
+          </div>
+          <div id="myWordsList" class="words-list"></div>
+        </div>
+        <section id="myWordsDetail" aria-labelledby="myWordsDetailTitle" hidden>
+          <header class="my-words-detail-header">
+            <button type="button" class="back-btn my-words-back" aria-label="Назад к списку подборок">
+              <i class="fas fa-arrow-left" aria-hidden="true"></i>
+            </button>
+            <div class="my-words-detail-title-row">
+              <div class="my-words-detail-badge"></div>
+              <h2 id="myWordsDetailTitle" tabindex="-1"></h2>
+            </div>
+            <button type="button" class="delete-btn my-words-detail-delete" aria-label="Удалить всю подборку">
+              <span class="my-words-detail-delete-icon" aria-hidden="true"></span>
+            </button>
+          </header>
+          <div class="my-words-toolbar my-words-detail-toolbar">
+            <input id="myWordsDetailSearch" type="search" placeholder="Поиск в подборке…" aria-label="Поиск в подборке">
+            <div class="my-words-filters my-words-detail-filters" role="group" aria-label="Фильтр по изучению">
+              <button type="button" data-word-status="all" aria-pressed="true">Все <span class="my-words-status-count"></span></button>
+              <button type="button" data-word-status="learning" aria-pressed="false">Учу <span class="my-words-status-count"></span></button>
+              <button type="button" data-word-status="learned" aria-pressed="false">Выучено <span class="my-words-status-count"></span></button>
+            </div>
+          </div>
+          <div id="myWordsDetailRows" class="my-words-group-rows"></div>
+          <p id="myWordsDetailEmpty" class="empty-state" aria-live="polite" hidden></p>
+          <div id="myWordsDetailEnd" class="my-words-list-end" aria-hidden="true" hidden></div>
+        </section>
+        <dialog id="myWordsDeleteDialog" class="my-words-delete-dialog" aria-labelledby="myWordsDeleteTitle" aria-describedby="myWordsDeleteDescription">
+          <span class="my-words-delete-symbol" aria-hidden="true"></span>
+          <h2 id="myWordsDeleteTitle">Удалить подборку?</h2>
+          <p id="myWordsDeleteDescription"></p>
+          <form method="dialog">
+            <button type="button" class="dictionary-action remove" data-confirm-delete>Удалить подборку</button>
+            <button type="submit" class="my-words-cancel" autofocus>Отмена</button>
+          </form>
+        </dialog>
+      </section>
     </section>
 
 <!-- Learning -->
 <section id="learning" class="content-section">
-  <!-- ШАПКА С КНОПКАМИ -->
   <div class="learning-top-bar">
-    <div class="learning-stats-left">
-      <div class="stat-pill" title="Слов в изучении">
-        <i class="fas fa-layer-group"></i>
-        <span id="learningCount">0</span>
-      </div>
-      <div class="stat-pill" title="Ударный темп">
+    <details class="learning-language">
+      <summary aria-label="Язык обучения: английский">
+        <span aria-hidden="true">🇺🇸</span><i class="fas fa-caret-down" aria-hidden="true"></i>
+      </summary>
+      <button type="button" class="learning-language-option">
+        <span aria-hidden="true">🇺🇸</span> Английский <i class="fas fa-check" aria-hidden="true"></i>
+      </button>
+    </details>
+    <div class="learning-path-stats">
+      <button type="button" class="streak-pill-compact" aria-label="Календарь ударного темпа" id="pathStreakBtn">
+        <span class="fire-icon fire-icon-sm"><i class="fas fa-fire" aria-hidden="true"></i></span>
         <span id="completedLessonsCount">0</span>
-      </div>
+      </button>
+      <button type="button" class="stat-pill stat-pill-words" aria-label="Открыть мои слова" id="learningWordsLink" aria-controls="my-words">
+        <i class="fas fa-layer-group" aria-hidden="true"></i>
+        <span id="learningCount">0</span>
+      </button>
+      <button type="button" class="path-gift-btn" id="supportBtn" data-testid="support-btn" aria-label="Поддержать проект">
+        <i class="fas fa-gift" aria-hidden="true"></i>
+      </button>
     </div>
-    <div class="learning-actions-right">
-    <button id="sectionSwitcherBtn" class="share-btn section-switcher-btn" title="Секции" onclick="app.showSectionSwitcher()">
-        <i class="fa-solid fa-rectangle-list"></i>
+    <button type="button" id="sectionSwitcherBtn" class="path-section-select">
+      <span>Секция <span id="pathSectionNumber">1</span></span><i class="fas fa-caret-down" aria-hidden="true"></i>
     </button>
-    <button id="gamesToggleBtn" class="share-btn" title="Игры">
-        <i class="fas fa-gamepad"></i>
-    </button>
-    <button id="shareFromLearningBtn" class="share-btn" title="Поделиться словами">
-        <i class="fas fa-share-alt"></i>
-    </button>
-     </div>
   </div>
 
-  <!-- === ДОРОЖКА=== -->
   <div class="path-wrapper" id="pathWrapper">
     <div id="map-container" class="map-container">
       <!-- SVG-декорации (кусты, цветы, грибы) -->
@@ -750,164 +890,18 @@ body {
   <div id="trainerContainer" class="trainer-container"></div>
 </section>
 
-   <!-- New Words Section -->
-  <section id="new-words" class="content-section">
-    
-<!-- Modern Boblingo-style Translator Widget -->
-<div id="translatorWidget" class="translator-card-bob">
-    
-    <!-- Шапка -->
-    <div class="header-container">
-        <div class="header-text">
-            <div class="header-title">Bewords - Переводчик</div>
-        </div>
-    </div>
-
-    <!-- Переключатель языков -->
-    <div class="lang-switcher">
-        <button class="lang-btn" id="trRuBtn" type="button">🇷🇺 Русский</button>
-        <button class="swap-btn" id="trSwapBtn" type="button" title="Поменять местами">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M17 4l4 4-4 4"></path>
-                <path d="M3 8h18"></path>
-                <path d="M7 20l-4-4 4-4"></path>
-                <path d="M21 16H3"></path>
-            </svg>
-        </button>
-        <button class="lang-btn" id="trEnBtn" type="button">🇬🇧 Англ</button>
-    </div>
-
-    <!-- Поле ввода текста -->
-    <div class="input-area">
-        <textarea class="text-input" id="trInputText" placeholder="Переводи слова и фразы , и добавляй их на изучение"></textarea>
-    </div>
-
-    <!-- Кнопка перевода -->
-    <button class="btn-bob" id="trTranslateBtn" type="button">Перевести</button>
-
-    <!-- === НОВЫЕ БЛОКИ ДЛЯ ОТОБРАЖЕНИЯ РЕЗУЛЬТАТА === -->
-    
-    <!-- Загрузка -->
-    <div class="translator-loading" id="trLoading">
-        <div class="tr-spinner"></div>
-        <p>Боб ищет лучший перевод...</p>
-    </div>
-
-    <!-- Ошибка -->
-    <div class="translator-error" id="trError" style="display: none;"></div>
-
-    <!-- Результаты перевода: содержимое целиком рисует скрипт переводчика (render → .tr-main/.tr-group) -->
-    <div class="translator-results" id="trResults" style="display: none;"></div>
-
-</div>
-
-    <!-- 2. Заголовок и Современный переключатель (Segmented Control) -->
-    <div class="section-header">
-      <h2>Добавить слова</h2>
-    </div>
-    
-    <div class="segmented-control">
-      <button class="segment-btn active" id="uploadTabSingle" data-tab="single">
-        <i class="fas fa-pen"></i> Вручную
-      </button>
-      <button class="segment-btn" id="uploadTabBulk" data-tab="bulk">
-        <i class="fas fa-list"></i> Списком
-      </button>
-      <button class="segment-btn" id="uploadTabShare" data-tab="share">
-        <i class="fas fa-gift"></i> От друга
-      </button>
-    </div>
-
-    <!-- 3. Вкладка: ВРУЧНУЮ -->
-    <div id="singleAddForm" class="add-word-form">
-      <div class="form-group">
-        <label for="newWord">Английское слово</label>
-        <input type="text" id="newWord" placeholder="Например: apple" autocomplete="off">
-      </div>
-      <div class="form-group">
-        <label for="newTranslation">Перевод</label>
-        <input type="text" id="newTranslation" placeholder="Например: яблоко" autocomplete="off">
-      </div>
-      
-      <!-- Мягкая подсказка вместо красной рамки -->
-      <div class="form-hint">
-        <i class="fas fa-lightbulb"></i>
-        <span>Слово сразу попадёт в ваш словарь и будет доступно для изучения.</span>
-      </div>
-
-      <button class="btn btn-primary add-word-btn" id="addWordBtn">
-        <i class="fas fa-plus"></i> Добавить слово
-      </button>
-    </div>
-
-    <!-- 4. Вкладка: СПИСКОМ -->
-    <div id="bulkAddForm" class="add-word-form" style="display: none;">
-      <div class="form-group">
-        <label for="bulkTextarea">Список слов</label>
-        <textarea id="bulkTextarea" rows="6" placeholder="Например : &#10;&#10;apple : яблоко&#10;run : бег , бегать&#10;cat : кот"></textarea>
-      </div>
-      
-      <div class="form-hint">
-        <i class="fas fa-info-circle"></i>
-        <span>Каждое слово с новой строки. Разделяйте слово и перевод двоеточием (:) или точкой с запятой (;).</span>
-      </div>
-
-      <button class="btn btn-primary add-word-btn" id="bulkAddBtn">
-        <i class="fas fa-download"></i> Добавить список
-      </button>
-    </div>
-
-    <!-- 5. Вкладка: ОТ ДРУГА 🎁 (Сделана максимально понятной) -->
-    <div id="shareAddForm" class="add-word-form" style="display: none;">
-      <div class="form-group">
-        <label for="shareCodeInput">Код от друга</label>
-        <input type="text" id="shareCodeInput" placeholder="Например: A8F-9K2 или SHARE-..." style="text-transform: uppercase; letter-spacing: 1px; font-family: monospace;">
-      </div>
-      
-      <div class="form-hint">
-        <i class="fas fa-users"></i>
-        <span>Вставьте короткий код, который вам прислали, чтобы мгновенно получить готовую подборку слов в свой словарь.</span>
-      </div>
-
-      <button class="btn btn-primary add-word-btn" id="checkShareCodeBtn">
-        <i class="fas fa-check-circle"></i> Проверить и получить
-      </button>
-    </div>
-
-    <!-- 6. Список добавленных слов + Умное пустое состояние -->
-    <div id="customWordsList" class="words-list" style="margin-top: 2rem;">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-        <h3 style="margin: 0; font-size: 1.2rem; font-weight: 800;">Добавленные слова</h3>
-        <button id="shareWordsBtn" class="btn btn-secondary" style="padding: 8px 16px; font-size: 0.9rem;">
-          <i class="fas fa-share-alt"></i> Cлова другу
-        </button>
-      </div>
-      
-      <div id="customWords">
-        <!-- Этот блок покажется, если слов нет. JS сам подставит сюда слова, когда они появятся -->
-        <div class="empty-state-wrapper">
-          <div class="empty-state">
-            <i class="fas fa-book-open" style="font-size: 3rem; color: var(--text-muted); margin-bottom: 1rem;"></i>
-            <h3>Словарь пуст</h3>
-            <p>Добавьте свои первые слова или получите их от друга, чтобы начать обучение</p>
-            <button class="btn btn-primary" onclick="document.getElementById('newWord').focus(); window.scrollTo({top: 0, behavior: 'smooth'});">
-              <i class="fas fa-plus"></i> Добавить первое слово
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-  </section>
-  
     <!-- Progress -->
     <section id="progress" class="content-section">
       <div id="progressContent" class="progress-content"></div>
     </section>
 
+    <section id="achievements" class="content-section" aria-labelledby="achievementsTitle">
+      <div id="achievementsContent"></div>
+    </section>
+
     <section id="chat" class="content-section">
     <div class="chat-screen">
-        <!-- ШАПКА ЧАТА (заменяет app-header) -->
+        <!-- ШАПКА ЧАТА -->
         <div class="chat-header">
             <div class="header-avatar">
                 <img src="app-photos/bob/Bob_happy.png" alt="Боб">
@@ -937,10 +931,10 @@ body {
         <!-- ШТОРКА СО СПИСКОМ ЧАТОВ -->
         <div class="chat-drawer" id="chatDrawer">
             <div class="chat-drawer-header">
-                <h3><i class="fas fa-comments"></i> Мои чаты</h3>
-                <button class="chat-drawer-close" id="chatDrawerClose">
-                    <i class="fas fa-times"></i>
+                <button class="chat-drawer-close" id="chatDrawerClose" aria-label="Закрыть список чатов">
+                    <i class="fas fa-times" aria-hidden="true"></i>
                 </button>
+                <h3><i class="fas fa-comments"></i> Мои чаты</h3>
             </div>
             <div class="chat-drawer-search">
                 <i class="fas fa-search"></i>
@@ -956,104 +950,105 @@ body {
 </section>
 
     <!-- Games -->
-    <section id="games" class="content-section">
-      <div class="section-header">
-        <h2>Игры</h2>
-        <!-- Кнопка закрытия (возврат в Изучаю) -->
-        <button onclick="app.switchSection('learning')" style="background: none; border: none; font-size: 1.8rem; color: var(--text-secondary); cursor: pointer; padding: 0 10px;">
-          <i class="fas fa-times"></i>
-        </button>
+    <section id="games" class="content-section" aria-labelledby="gamesTitle">
+      <div class="games-catalog">
+        <header class="games-header">
+          <h2 id="gamesTitle">Игры</h2>
+          <p>Играй и запоминай английские слова</p>
+        </header>
+        <div class="games-grid">
+          <article class="game-card">
+            <img src="app-photos/games/bird.jpg" alt="" class="game-cover"
+                 onerror="this.onerror=null; this.src='app-photos/error/nophoto.jpg'">
+            <div class="game-info">
+              <h3>Летающий Боб</h3>
+              <p>Аркада</p>
+              <button type="button" class="lesson-complete-btn game-start-btn" id="flyingStartBtn" aria-label="Играть: Летающий Боб">Играть</button>
+            </div>
+          </article>
+          <article class="game-card">
+            <img src="app-photos/games/2048.jpg" alt="" class="game-cover"
+                 onerror="this.onerror=null; this.src='app-photos/error/nophoto.jpg'">
+            <div class="game-info">
+              <h3>Собери 2048</h3>
+              <p>Головоломка</p>
+              <button type="button" class="lesson-complete-btn game-start-btn" id="game2048StartBtn" aria-label="Играть: Собери 2048">Играть</button>
+            </div>
+          </article>
+          <article class="game-card">
+            <img src="app-photos/games/match3.jpg" alt="" class="game-cover"
+                 onerror="this.onerror=null; this.src='app-photos/error/nophoto.jpg'">
+            <div class="game-info">
+              <h3>Взрыв шаров</h3>
+              <p>Аркада</p>
+              <button type="button" class="lesson-complete-btn game-start-btn" id="shootStartBtn" aria-label="Играть: Взрыв шаров">Играть</button>
+            </div>
+          </article>
+          <article class="game-card">
+            <img src="app-photos/games/blast.jpg" alt="" class="game-cover"
+                 onerror="this.onerror=null; this.src='app-photos/error/nophoto.jpg'">
+            <div class="game-info">
+              <h3>Мастер блоков</h3>
+              <p>Головоломка</p>
+              <button type="button" class="lesson-complete-btn game-start-btn" id="blastStartBtn" aria-label="Играть: Мастер блоков">Играть</button>
+            </div>
+          </article>
+          <article class="game-card" hidden>
+            <img src="app-photos/games/checkers.jpg" alt="" class="game-cover"
+                 onerror="this.onerror=null; this.src='app-photos/error/nophoto.jpg'">
+            <div class="game-info">
+              <h3>Шашки с Бобом</h3>
+              <p>Настольная игра</p>
+              <button type="button" class="lesson-complete-btn game-start-btn" id="checkersStartBtn" aria-label="Играть: Шашки с Бобом">Играть</button>
+            </div>
+          </article>
+          <article class="game-card" hidden>
+            <img src="app-photos/games/chess.jpg" alt="" class="game-cover"
+                 onerror="this.onerror=null; this.src='app-photos/error/nophoto.jpg'">
+            <div class="game-info">
+              <h3>Шахматы с Бобом</h3>
+              <p>Настольная игра</p>
+              <button type="button" class="lesson-complete-btn game-start-btn" id="chessStartBtn" aria-label="Играть: Шахматы с Бобом">Играть</button>
+            </div>
+          </article>
+          <article class="game-card">
+            <img src="app-photos/games/water-sort.jpg" alt="" class="game-cover"
+                 onerror="this.onerror=null; this.src='app-photos/error/nophoto.jpg'">
+            <div class="game-info">
+              <h3>Разлей воду</h3>
+              <p>Головоломка</p>
+              <button type="button" class="lesson-complete-btn game-start-btn" id="waterSortStartBtn" aria-label="Играть: Разлей воду">Играть</button>
+            </div>
+          </article>
+          <article class="game-card">
+            <img src="app-photos/games/candy.jpg" alt="" class="game-cover"
+                 onerror="this.onerror=null; this.src='app-photos/error/nophoto.jpg'">
+            <div class="game-info">
+              <h3>Конфеты: три в ряд</h3>
+              <p>Головоломка</p>
+              <button type="button" class="lesson-complete-btn game-start-btn" id="candyStartBtn" aria-label="Играть: Конфеты: три в ряд">Играть</button>
+            </div>
+          </article>
+          <article class="game-card">
+            <img src="app-photos/games/merge.jpg" alt="" class="game-cover"
+                 onerror="this.onerror=null; this.src='app-photos/error/nophoto.jpg'">
+            <div class="game-info">
+              <h3>Фруктовое слияние</h3>
+              <p>Головоломка</p>
+              <button type="button" class="lesson-complete-btn game-start-btn" id="mergeStartBtn" aria-label="Играть: Фруктовое слияние">Играть</button>
+            </div>
+          </article>
+          <article class="game-card">
+            <img src="app-photos/games/tile.jpg" alt="" class="game-cover"
+                 onerror="this.onerror=null; this.src='app-photos/error/nophoto.jpg'">
+            <div class="game-info">
+              <h3>Собери 3 в ряд</h3>
+              <p>Головоломка</p>
+              <button type="button" class="lesson-complete-btn game-start-btn" id="tileStartBtn" aria-label="Играть: Собери 3 в ряд">Играть</button>
+            </div>
+          </article>
+        </div>
       </div>
-
-    <p class="mode-help">
-    Играйте в обычные игры и учите английский с Bewords !
-    </p>
-
-      <div class="games-grid">
-  <!-- Старые игры -->
-  <div class="game-card">
-    <img src="app-photos/games/bird.jpg" alt="flyingbob" class="game-cover" onerror="this.src='app-photos/error/nophoto.jpg'">
-    <div class="game-info">
-      <h3>Летающий Боб</h3>
-      <button class="btn btn-primary" id="flyingStartBtn">Старт</button>
-    </div>
-  </div>
-
-  <div class="game-card">
-    <img src="app-photos/games/2048.jpg" alt="2048" class="game-cover" onerror="this.src='app-photos/error/nophoto.jpg'">
-    <div class="game-info">
-      <h3>Собери 2048</h3>
-      <button class="btn btn-primary" id="game2048StartBtn">Старт</button>
-    </div>
-  </div>
-
-  <div class="game-card">
-    <img src="app-photos/games/match3.jpg" alt="shoot" class="game-cover" onerror="this.src='app-photos/error/nophoto.jpg'">
-    <div class="game-info">
-      <h3>Взрыв шаров</h3>
-      <button class="btn btn-primary" id="shootStartBtn">Старт</button>
-    </div>
-  </div>
-
-   <div class="game-card">
-    <img src="app-photos/games/blast.jpg" alt="Blast" class="game-cover" onerror="this.src='app-photos/error/nophoto.jpg'">
-    <div class="game-info">
-      <h3>Мастер блоков</h3>
-      <button class="btn btn-primary" id="blastStartBtn">Старт</button>
-    </div>
-  </div>
-
-  <!-- НОВЫЕ ИГРЫ -->
-  <div class="game-card">
-    <img src="app-photos/games/checkers.jpg" alt="Checkers" class="game-cover" onerror="this.src='app-photos/error/nophoto.jpg'">
-    <div class="game-info">
-      <h3>Шашки с Бобом</h3>
-      <button class="btn btn-primary" id="checkersStartBtn">Старт</button>
-    </div>
-  </div>
-
-  <div class="game-card">
-    <img src="app-photos/games/chess.jpg" alt="Chess" class="game-cover" onerror="this.src='app-photos/error/nophoto.jpg'">
-    <div class="game-info">
-      <h3>Шахматы с Бобом</h3>
-      <button class="btn btn-primary" id="chessStartBtn">Старт</button>
-    </div>
-  </div>
-
-  <div class="game-card">
-    <img src="app-photos/games/cosmos.jpg" alt="Cosmos" class="game-cover" onerror="this.src='app-photos/error/nophoto.jpg'">
-    <div class="game-info">
-      <h3>Соедини линии</h3>
-      <button class="btn btn-primary" id="cosmosStartBtn">Старт</button>
-    </div>
-  </div>
-
-  <div class="game-card">
-    <img src="app-photos/games/brain.jpg" alt="Brain" class="game-cover" onerror="this.src='app-photos/error/nophoto.jpg'">
-    <div class="game-info">
-      <h3>Сломай мозг</h3>
-      <button class="btn btn-primary" id="brainStartBtn">Старт</button>
-    </div>
-  </div>
-
-  <div class="game-card">
-    <img src="app-photos/games/merge.jpg" alt="Merge" class="game-cover" onerror="this.src='app-photos/error/nophoto.jpg'">
-    <div class="game-info">
-      <h3> Фруктовое слияние</h3>
-      <button class="btn btn-primary" id="mergeStartBtn">Старт</button>
-    </div>
-  </div>
-
-  <div class="game-card">
-    <img src="app-photos/games/tile.jpg" alt="Tile" class="game-cover" onerror="this.src='app-photos/error/nophoto.jpg'">
-    <div class="game-info">
-      <h3>Собери 3 в ряд</h3>
-      <button class="btn btn-primary" id="tileStartBtn">Старт</button>
-    </div>
-  </div>
-
-</div>
-
     </section>
 
     <!-- Grammar Section -->
@@ -1065,42 +1060,119 @@ body {
       <!-- Сюда JS будет рендерить открытый урок -->
       <div id="grammarDetail" class="hidden"></div>
     </section>
+    <section id="profile" class="content-section">
+      <div class="profile-content">
+        <h2>Профиль</h2>
+        <div class="profile-account">
+          <div class="profile-account-info">
+            <img src="app-photos/bob/instructor.png" alt="Кот Боб" width="72" height="72">
+            <div>
+              <h3>Сохрани свой прогресс</h3>
+              <p>Синхронизируй слова, ударный темп и питомца между устройствами.</p>
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary" disabled aria-describedby="profileLoginStatus">Войти в аккаунт</button>
+          <p id="profileLoginStatus" class="profile-login-status">Вход временно недоступен</p>
+        </div>
+        <h3 class="profile-settings-title">Настройки</h3>
+        <div class="profile-settings">
+          <button type="button" class="profile-setting" data-profile-action="wizard">
+            <span class="profile-setting-icon"><i class="fas fa-pen" aria-hidden="true"></i></span>
+            <span>Подобрать слова</span><i class="fas fa-chevron-right" aria-hidden="true"></i>
+          </button>
+          <button type="button" class="profile-setting" data-profile-action="exercises">
+            <span class="profile-setting-icon"><i class="fas fa-sliders-h" aria-hidden="true"></i></span>
+            <span>Упражнения в тренировке</span><i class="fas fa-chevron-right" aria-hidden="true"></i>
+          </button>
+          <button type="button" class="profile-setting" data-profile-action="audio">
+            <span class="profile-setting-icon"><i class="fas fa-volume-up" aria-hidden="true"></i></span>
+            <span>Настройки аудио</span><i class="fas fa-chevron-right" aria-hidden="true"></i>
+          </button>
+          <label class="profile-setting" data-profile-action="theme">
+            <span class="profile-setting-icon"><i class="fas fa-adjust" aria-hidden="true"></i></span>
+            <span>Тёмная тема</span><input id="profileThemeSwitch" type="checkbox" class="skip-switch" role="switch">
+          </label>
+          <label class="profile-setting" data-profile-action="notifications">
+            <span class="profile-setting-icon"><i class="fas fa-bell" aria-hidden="true"></i></span>
+            <span id="profileNotificationsLabel">Уведомления</span><input id="profileNotificationsSwitch" type="checkbox" class="skip-switch" role="switch" aria-labelledby="profileNotificationsLabel">
+          </label>
+          <button type="button" class="profile-setting" data-profile-action="about">
+            <span class="profile-setting-icon"><i class="fas fa-info-circle" aria-hidden="true"></i></span>
+            <span>О приложении</span><i class="fas fa-chevron-right" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+    </section>
   </main>
 
-<nav class="bottom-nav" id="bottomNav">
-  <button class="nav-item active" type="button" data-section="learning">
-    <i class="fas fa-book-reader"></i><span>Учить</span>
+<nav class="bottom-nav" id="bottomNav" aria-label="Основная навигация">
+  <div class="app-nav-brand">
+    <img src="app-photos/icons/apple-touch-icon.png" alt="" width="34" height="34">
+    <span>BeWords</span>
+  </div>
+  <button class="nav-item active" type="button" data-section="learning" aria-current="page">
+    <i class="fas fa-house" aria-hidden="true"></i><span>Учить</span>
   </button>
   <button class="nav-item" type="button" data-section="grammar">
-    <i class="fas fa-graduation-cap"></i><span>Курс</span>
+    <i class="fas fa-graduation-cap" aria-hidden="true"></i><span>Курс</span>
   </button>
-  <button class="nav-item" type="button" data-section="levels">
-    <i class="fas fa-plus"></i><span>Словарь</span>
-  </button> 
-    <!-- НОВЫЙ ПУНКТ: Чат с Бобом -->
-    <!--  <button class="nav-item" data-section="chat">
-        <i class="fas fa-comment-dots"></i>
-        <span>Чат</span> 
-    </button> -->
-  <button class="nav-item" type="button" data-section="new-words">
-    <i class="fas fa-upload"></i><span>Загрузка</span>
+  <button class="nav-item" type="button" data-section="dictionary">
+    <i class="fas fa-plus" aria-hidden="true"></i><span>Словарь</span>
+  </button>
+  <button class="nav-item" type="button" data-section="games">
+    <svg viewBox="0 0 24 24" fill="currentColor" width="24" height="24" aria-hidden="true">
+      <path fill-rule="evenodd" d="M8 5a5 5 0 0 0-4.9 4.1l-1 5.3c-.7 3.8 2.8 5.8 5.3 3.2l2.2-2.2h4.8l2.2 2.2c2.5 2.6 6 .6 5.3-3.2l-1-5.3A5 5 0 0 0 16 5H8Zm.2 3a.9.9 0 0 0-.9.9v1.2H6.1a.9.9 0 1 0 0 1.8h1.2v1.2a.9.9 0 0 0 1.8 0v-1.2h1.2a.9.9 0 1 0 0-1.8H9.1V8.9a.9.9 0 0 0-.9-.9Zm7.3 2.1a1 1 0 1 0 0-2 1 1 0 0 0 0 2Zm2.5 2.5a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"/>
+    </svg><span>Игры</span>
   </button>
   <button class="nav-item" type="button" data-section="progress">
-    <i class="fas fa-chart-line"></i><span>Отчет</span>
+    <i class="fas fa-chart-column" aria-hidden="true"></i><span>Отчёт</span>
+  </button>
+  <button class="nav-item" type="button" data-section="profile">
+    <i class="fas fa-circle-user" aria-hidden="true"></i><span>Профиль</span>
   </button>
 </nav>
 </div>
+
+<dialog id="trResultDialog" class="tr-dialog" aria-labelledby="trResultTitle">
+  <header class="tr-dialog-heading">
+    <button id="trResultClose" class="tr-icon-button" type="button" aria-label="Закрыть перевод">
+      <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+    </button>
+    <h2 id="trResultTitle" tabindex="-1">Перевод</h2>
+  </header>
+  <div class="tr-dialog-content">
+    <div id="trLoading" class="tr-loading" role="status" hidden>
+      <template>
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcset="app-photos/bob/Bob_loading.png">
+          <img src="app-photos/bob/loading.gif" alt="" width="112" height="105">
+        </picture>
+      </template>
+      <p>Боб ищет перевод…</p>
+    </div>
+    <p id="trError" class="tr-message" role="status" hidden></p>
+    <div id="trResults" hidden></div>
+  </div>
+</dialog>
+<dialog id="trClearDialog" class="tr-dialog tr-confirm" aria-labelledby="trClearTitle">
+  <form method="dialog">
+    <h2 id="trClearTitle">Очистить историю переводов?</h2>
+    <p>Переводы в истории будут удалены.</p>
+    <button id="trConfirmClear" class="dictionary-action remove" value="clear">Очистить историю</button>
+    <button class="tr-clear-button" value="cancel" autofocus>Отмена</button>
+  </form>
+</dialog>
 
 <audio id="audioPlayer" preload="none"></audio>
 <script src="supabase.js"></script>
 <script src="words_data.js"></script>
 <script src="sentences-data.js"></script>
-<script src="grammar.js"></script> 
+<script src="grammar.js?v=2026-12-14-grammar-instant-top"></script> 
 <!-- pako нужен app.js (сжатие кодов «поделиться словами») — подключаем до app.js.
      Если CDN недоступен (офлайн в нативе), app.js ловит ошибку и использует base64-фолбэк. -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pako/2.1.0/pako.min.js"></script>
-<script src="app.js?v=2026-10-05-7"></script>
-<!--<script src="auth_no_sync.js"></script> -->
+<script src="app.js?v=2026-12-15-endless-level-quiz"></script>
+<!-- <script src="auth_no_sync.js"></script> -->
 <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
@@ -1136,290 +1208,345 @@ body {
   }
 </script>
 <script>
-(function(){
-  let src = 'ru', tgt = 'en', bound = !1;
+(function () {
+  const storageKey = 'bewordsTranslatorHistory';
+  const languageNames = { ru: 'Русский', en: 'Английский' };
+  const id = name => document.getElementById(name);
+  const input = id('trInputText');
+  const dialog = id('trResultDialog');
+  const results = id('trResults');
+  const historyView = id('trHistory');
+  const historySearch = id('trHistorySearch');
+  const historyList = id('trHistoryList');
+  const scrollArea = document.querySelector('.main-content');
+  let source = 'ru';
+  let activeRequest;
+  let uploadScroll = 0;
+  let previousHistoryView = false;
+  let entries = [];
 
-  function $id(id){ return document.getElementById(id); }
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey) || '[]');
+    if (Array.isArray(saved)) entries = saved.filter(item => item && ['ru', 'en'].includes(item.from) &&
+      typeof item.original === 'string' && typeof item.translation === 'string');
+  } catch (_) {}
 
-function setLang(from, to){
-  src = from;
-  tgt = to;
-
-  const ruBtn = $id('trRuBtn');
-  const enBtn = $id('trEnBtn');
-  if (!ruBtn || !enBtn) return;
-
-  // from = язык источника:
-  // если from === 'ru' → переводим ИЗ русского В английский:
-  //   левая кнопка: Русский (активна), правая: Английский
-  // если from === 'en' → переводим ИЗ английского В русский:
-  //   левая кнопка: Английский, правая: Русский (активна)
-  if (from === 'ru') {
-    ruBtn.textContent = '🇷🇺 Русский';
-    enBtn.textContent = '🇬🇧 Английский';
-    ruBtn.classList.add('active');
-    enBtn.classList.remove('active');
-  } else {
-    ruBtn.textContent = '🇬🇧 Английский';
-    enBtn.textContent = '🇷🇺 Русский';
-    enBtn.classList.add('active');
-    ruBtn.classList.remove('active');
+  function saveHistory() {
+    try { localStorage.setItem(storageKey, JSON.stringify(entries)); } catch (_) {}
   }
-}
 
-  async function translate(){
-    const input = $id('trInputText');
-    if (!input) return;
-    const text = (input.value || '').trim();
-    if (!text) return void showErr('Пожалуйста, введите текст для перевода');
+  function setLanguage(from) {
+    source = from;
+    const target = from === 'ru' ? 'en' : 'ru';
+    const first = id('trRuBtn');
+    const second = id('trEnBtn');
+    const flag = { ru: '🇷🇺', en: '🇬🇧' };
+    first.textContent = flag[from] + ' ' + languageNames[from];
+    second.textContent = flag[target] + ' ' + languageNames[target];
+    first.classList.toggle('active', from === 'ru');
+    second.classList.toggle('active', from === 'en');
+  }
 
-    const load = $id('trLoading'),
-          err  = $id('trError'),
-          res  = $id('trResults');
+  async function fetchTranslations(text, from, to, signal) {
+    const query = encodeURIComponent(text);
+    const get = async url => {
+      const response = await fetch(url, { signal });
+      if (!response.ok) throw new Error('Translation unavailable');
+      return response.json();
+    };
+    const [google, memory] = await Promise.allSettled([
+      get(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=${from}&tl=${to}&dt=t&dt=bd&q=${query}`),
+      get(`https://api.mymemory.translated.net/get?q=${query}&langpair=${from}|${to}`)
+    ]);
 
-    err && err.classList.remove('active');
-    res && res.classList.remove('active');
-    load && load.classList.add('active');
+    const options = [];
+    const seen = new Set();
+    function add(value, provider) {
+      if (typeof value !== 'string') return;
+      const text = value.trim();
+      const key = text.toLowerCase();
+      if (!text || seen.has(key)) return;
+      seen.add(key);
+      options.push({ text, provider });
+    }
+
+    const googleData = google.value;
+    if (Array.isArray(googleData?.[0])) {
+      add(googleData[0].map(part => part?.[0] || '').join(''), 'Google');
+    }
+    const dictionary = [];
+    if (Array.isArray(googleData?.[1])) {
+      for (const group of googleData[1]) {
+        if (Array.isArray(group?.[1])) group[1].forEach((word, rank) => dictionary.push({ word, rank }));
+      }
+    }
+    dictionary.sort((a, b) => a.rank - b.rank);
+    dictionary.filter(item => item.rank <= 1).forEach(item => add(item.word, 'Google'));
+    const memoryData = memory.value;
+    if (Number(memoryData?.responseStatus) === 200) add(memoryData.responseData?.translatedText, 'MyMemory');
+    dictionary.filter(item => item.rank > 1).forEach(item => add(item.word, 'Google'));
+    return options;
+  }
+
+  function escapeText(text) {
+    return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function copyButton(text, label) {
+    return `<button class="tr-icon-button tr-copy-button" type="button" data-tr-copy="${encodeURIComponent(text)}"
+      aria-label="${label}" title="${label}"><i class="fa-solid fa-copy" aria-hidden="true"></i></button>`;
+  }
+
+  function uploadedWords() {
+    const app = window.app;
+    if (!app) return new Map();
+    const words = [...app.learningWords.filter(word => word.level === 'ADDED'), ...app.customWords];
+    return new Map(words.map(word => [word.word.toLowerCase(), word.translation]));
+  }
+
+  function studyStatus(words, en, ru) {
+    const key = en.toLowerCase();
+    if (!words.has(key)) return '';
+    return words.get(key)?.toLowerCase() === ru.toLowerCase() ? 'Добавлено' : 'В словаре';
+  }
+
+  function studyButton(entry, words, variant = 'history') {
+    const en = entry.from === 'en' ? entry.original : entry.translation;
+    const ru = entry.from === 'ru' ? entry.original : entry.translation;
+    const status = studyStatus(words, en, ru);
+    const label = status || 'В изучение';
+    const icon = status ? 'check' : 'plus';
+    return `<button class="dictionary-action tr-study-button tr-study-${variant}" type="button"
+      data-tr-en="${encodeURIComponent(en)}" data-tr-ru="${encodeURIComponent(ru)}" data-tr-from="${entry.from}"
+      aria-label="${label}" title="${label}" ${status ? 'disabled' : ''}>
+      <i class="fa-solid fa-${icon}" aria-hidden="true"></i>${variant === 'alternative' ? '' : `<span>${label}</span>`}
+    </button>`;
+  }
+
+  function renderResults(entry, alternatives) {
+    const words = uploadedWords();
+    const translationBlock = language => {
+      const original = entry.from === language;
+      const text = original ? entry.original : entry.translation;
+      const label = original ? 'Скопировать исходный текст' : 'Скопировать перевод';
+      return `<div class="tr-result-language">
+        <span class="tr-language-label">${languageNames[language]}</span>
+        <div class="tr-text-row ${original ? '' : 'tr-translation'}">
+          <strong lang="${language}">${escapeText(text)}</strong>${copyButton(text, label)}
+        </div>
+      </div>`;
+    };
+
+    results.innerHTML = `<div class="tr-card tr-primary-result">
+      ${translationBlock('ru')}${translationBlock('en')}${studyButton(entry, words, 'main')}
+    </div>` + (alternatives.length ? `
+      <h3 class="tr-alternatives-heading">Другие варианты</h3>
+      <div class="tr-card-list">${alternatives.map(({ text, provider }) => `
+        <div class="tr-card tr-alternative">
+          <div class="tr-alternative-text">
+            <div class="tr-text-row tr-translation">
+              <strong lang="${entry.from === 'ru' ? 'en' : 'ru'}">${escapeText(text)}</strong>
+              ${copyButton(text, 'Скопировать этот вариант')}
+            </div>
+            <small>${provider}</small>
+          </div>
+          ${studyButton({ ...entry, translation: text }, words, 'alternative')}
+        </div>`).join('')}</div>` : '');
+    results.hidden = false;
+  }
+
+  async function translate() {
+    const original = input.value.trim();
+    const inputError = id('trInputError');
+    inputError.hidden = Boolean(original);
+    if (!original) {
+      inputError.textContent = 'Введи слово или фразу для перевода.';
+      input.focus();
+      return;
+    }
+
+    const from = source;
+    const to = from === 'ru' ? 'en' : 'ru';
+    activeRequest?.abort();
+    const request = new AbortController();
+    activeRequest = request;
+    id('trError').hidden = results.hidden = true;
+    results.replaceChildren();
+    const loading = id('trLoading');
+    const picture = loading.querySelector('template');
+    if (picture) picture.replaceWith(picture.content.cloneNode(true));
+    loading.hidden = false;
+    input.blur();
+    if (!dialog.open) dialog.showModal();
+    id('trResultTitle').focus({ preventScroll: true });
+    const timer = setTimeout(() => request.abort(), 12000);
 
     try {
-      const list = await fetchAll(text);
-      render(text, list);
-    } catch (e) {
-      console.error(e);
-      showErr('Произошла ошибка при переводе. Попробуйте ещё раз.');
+      const list = await fetchTranslations(original, from, to, request.signal);
+      if (activeRequest !== request || !dialog.open) return;
+      const [main, ...alternatives] = list;
+      if (!main) {
+        const error = id('trError');
+        error.textContent = 'Не удалось получить перевод. Попробуй ещё раз.';
+        error.hidden = false;
+        return;
+      }
+      const entry = { original, translation: main.text, from };
+      const key = original.toLowerCase();
+      entries = [entry, ...entries.filter(item => item.from !== from || item.original.toLowerCase() !== key)];
+      saveHistory();
+      renderResults(entry, alternatives);
+      window.app?.recordAchievementAction('translate');
     } finally {
-      load && load.classList.remove('active');
+      clearTimeout(timer);
+      if (activeRequest === request) {
+        loading.hidden = true;
+        activeRequest = null;
+      }
     }
   }
 
-  async function fetchAll(text){
-    const out = [], seen = new Set;
-    try {
-      const u = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${src}&tl=${tgt}&dt=t&dt=bd&q=${encodeURIComponent(text)}`;
-      const r = await fetch(u);
-      const d = await r.json();
-      if (Array.isArray(d[0])) {
-        let m = '';
-        d[0].forEach(i => { i[0] && (m += i[0]); });
-        if (m && !seen.has(m.toLowerCase())) {
-          out.push({ text:m, type:'основной', source:'Google', confidence:100 });
-          seen.add(m.toLowerCase());
-        }
-      }
-      if (Array.isArray(d[1])) {
-        d[1].forEach(g => {
-          const pos = g[0];
-          Array.isArray(g[1]) && g[1].forEach((w,i) => {
-            if (w && !seen.has(w.toLowerCase())) {
-              out.push({
-                text: w,
-                type: pos || 'альтернативный',
-                source: 'Google Dict',
-                confidence: Math.max(50, 90 - i*5)
-              });
-              seen.add(w.toLowerCase());
-            }
-          });
-        });
-      }
-    } catch(e){}
-
-    try {
-      const u = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${src}|${tgt}`;
-      const r = await fetch(u);
-      const d = await r.json();
-      const t = d?.responseData?.translatedText;
-      if (t && !seen.has(t.toLowerCase())) {
-        out.push({ text:t, type:'альтернативный', source:'MyMemory', confidence:85 });
-        seen.add(t.toLowerCase());
-      }
-    } catch(e){}
-
-    return out.sort((a,b) => b.confidence - a.confidence);
-  }
-
-  function esc(s=''){
-    return String(s)
-      .replace(/&/g,'&amp;')
-      .replace(/</g,'&lt;')
-      .replace(/>/g,'&gt;');
-  }
-
-  function showErr(m){
-    const el = $id('trError');
-    if (!el) return;
-    el.textContent = m;
-    el.classList.add('active');
-    setTimeout(() => el.classList.remove('active'), 2200);
-  }
-
-  function render(original, list){
-    const res = $id('trResults');
-    if (!res) return;
-
-    const main = list[0];
-    const groups = {};
-    list.forEach((t,i) => {
-      (groups[t.type] || (groups[t.type] = [])).push({ ...t, index:i+1 });
-    });
-
-    const enMain = src === 'en' ? original : (tgt === 'en' ? main?.text : '');
-    const ruMain = src === 'ru' ? original : (tgt === 'ru' ? main?.text : '');
-
-    let html = '';
-
-    if (main) {
-      html += `
-        <div class="tr-main">
-          <div class="tr-src">
-            ${esc(original)}
-            <button class="tr-copy-btn" data-copy="${encodeURIComponent(original)}" title="Скопировать исходный текст">
-              <i class="fas fa-copy"></i>
-            </button>
-          </div>
-          <div class="tr-res">
-            <span class="tr-res-text">${esc(main.text)}</span>
-            <button class="tr-copy-btn" data-copy="${encodeURIComponent(main.text)}" title="Скопировать перевод">
-              <i class="fas fa-copy"></i>
-            </button>
-          </div>
-          ${enMain ? `
-            <div class="tr-add">
-              <button class="tr-chip-btn"
-                      data-en="${encodeURIComponent(enMain)}"
-                      data-ru="${encodeURIComponent(ruMain || '')}"
-                      data-src="${src}"
-                      data-tgt="${tgt}">
-                ➕ В изучение
-              </button>
-            </div>` : ''
-          }
+  function renderHistory() {
+    const query = historySearch.value.trim().toLowerCase();
+    const matches = entries.filter(entry => entry.original.toLowerCase().includes(query) ||
+      entry.translation.toLowerCase().includes(query));
+    id('trHistoryClear').disabled = entries.length === 0;
+    historySearch.disabled = entries.length === 0;
+    const empty = id('trHistoryEmpty');
+    empty.hidden = matches.length > 0;
+    empty.textContent = entries.length ? 'По этому запросу ничего не нашлось.' : 'Здесь появятся твои переводы.';
+    const words = uploadedWords();
+    historyList.innerHTML = matches.map(entry => {
+      const to = entry.from === 'ru' ? 'en' : 'ru';
+      return `<div class="tr-card tr-history-card">
+        <div class="tr-text-row">
+          <strong lang="${entry.from}">${escapeText(entry.original)}</strong>
+          <span class="tr-direction">${entry.from.toUpperCase()} → ${to.toUpperCase()}</span>
         </div>
-      `;
-    }
-
-    Object.entries(groups).forEach(([type, items]) => {
-      html += `
-        <div class="tr-group">
-          <div class="tr-head">
-            <span>${esc(type[0].toUpperCase() + type.slice(1))}</span>
-            <span style="color:var(--text-secondary);font-size:13px;">${items.length} вариан.</span>
-          </div>
-          <div class="tr-list">
-            ${items.map(it => {
-              const en = tgt === 'en' ? it.text : (src === 'en' ? original : '');
-              const ru = tgt === 'ru' ? it.text : (src === 'ru' ? original : '');
-              return `
-                <div class="tr-item">
-                  <div class="tr-num">${it.index}</div>
-                  <div style="flex:1;min-width:0;">
-                    <div class="tr-text">
-                      ${esc(it.text)}
-                      <button class="tr-copy-btn"
-                              data-copy="${encodeURIComponent(it.text)}"
-                              title="Скопировать этот вариант">
-                        <i class="fas fa-copy"></i>
-                      </button>
-                    </div>
-                    <div class="tr-meta">${esc(it.source)} • ${it.confidence}%</div>
-                  </div>
-                  ${en ? `
-                    <button class="tr-chip-btn"
-                            data-en="${encodeURIComponent(en)}"
-                            data-ru="${encodeURIComponent(ru || '')}"
-                            data-src="${src}"
-                            data-tgt="${tgt}">
-                      ➕
-                    </button>` : ''
-                  }
-                </div>
-              `;
-            }).join('')}
-          </div>
+        <div class="tr-text-row tr-translation">
+          <strong lang="${to}">${escapeText(entry.translation)}</strong>
+          ${copyButton(entry.translation, 'Скопировать перевод')}
         </div>
-      `;
-    });
+        ${studyButton(entry, words)}
+      </div>`;
+    }).join('');
+  }
 
-    if (!html) {
-      html = '<div class="empty-state"><p>Переводы не найдены</p></div>';
+  function closeResult() {
+    activeRequest?.abort();
+    activeRequest = null;
+    if (dialog.open) dialog.close();
+  }
+
+  function syncHistoryScreen() {
+    const showing = history.state?.section === 'new-words' && history.state.translatorHistory === true;
+    if (showing === previousHistoryView) return;
+    previousHistoryView = showing;
+    id('trUploadContent').hidden = showing;
+    historyView.hidden = !showing;
+    if (showing) {
+      closeResult();
+      historySearch.value = '';
+      renderHistory();
+      scrollArea.scrollTo({ top: 0, behavior: 'instant' });
+      id('trHistoryTitle').focus({ preventScroll: true });
     } else {
-      html = `
-        <div style="font-size:12px;color:var(--text-secondary);margin-bottom:6px;">
-          Нажмите на значок <i class="fas fa-copy"></i>, чтобы скопировать текст.
-        </div>
-      ` + html;
-    }
-
-    res.innerHTML = html;
-    res.classList.add('active');
-  }
-
-  function onClick(e){
-    const t = e.target.closest('#trRuBtn, #trEnBtn, #trSwapBtn, #trTranslateBtn, .tr-chip-btn, .tr-copy-btn');
-    if (!t) return;
-
-    if (t.id === 'trRuBtn') {
-      e.preventDefault();
-      setLang('ru','en');
-    } else if (t.id === 'trEnBtn') {
-      e.preventDefault();
-      setLang('en','ru');
-    } else if (t.id === 'trSwapBtn') {
-      e.preventDefault();
-      setLang(src === 'ru' ? 'en' : 'ru', tgt === 'en' ? 'ru' : 'en');
-    } else if (t.id === 'trTranslateBtn') {
-      e.preventDefault();
-      translate();
-    } else if (t.classList.contains('tr-chip-btn') && t.dataset.en) {
-      e.preventDefault();
-      const en = decodeURIComponent(t.dataset.en || '');
-      const ru = decodeURIComponent(t.dataset.ru || '');
-      if (en && typeof window.onAddToStudy === 'function') {
-        window.onAddToStudy({
-          term: en,
-          meta: {
-            ru,
-            sourceLang: t.dataset.src,
-            targetLang: t.dataset.tgt,
-            originalText: ($id('trInputText')?.value || '').trim()
-          }
-        });
-        t.classList.add('added');
-        t.textContent = '✓ Добавлено';
-      }
-    } else if (t.classList.contains('tr-copy-btn') && t.dataset.copy) {
-      e.preventDefault();
-      const txt = decodeURIComponent(t.dataset.copy || '');
-      if (!txt) return;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(txt).then(() => {
-          t.classList.add('copied');
-          t.innerHTML = '✓';
-          setTimeout(() => {
-            t.classList.remove('copied');
-            t.innerHTML = '<i class="fas fa-copy"></i>';
-          }, 1500);
-        }).catch(() => {});
+      id('trClearDialog').close();
+      if (history.state?.section === 'new-words') {
+        scrollArea.scrollTo({ top: uploadScroll, behavior: 'instant' });
+        id('trHistoryBtn').focus({ preventScroll: true });
       }
     }
   }
 
-  function onKey(e){
-    if (e.key === 'Enter' && e.target?.id === 'trInputText') {
-      translate();
+  async function handleCardAction(event) {
+    const copy = event.target.closest('[data-tr-copy]');
+    if (copy) {
+      try {
+        await navigator.clipboard.writeText(decodeURIComponent(copy.dataset.trCopy));
+        const icon = copy.querySelector('i');
+        icon.classList.replace('fa-copy', 'fa-check');
+        setTimeout(() => icon.classList.replace('fa-check', 'fa-copy'), 1200);
+      } catch (_) {
+        window.app?.showNotification('Не удалось скопировать текст', 'warning');
+      }
+      return;
+    }
+
+    const add = event.target.closest('[data-tr-en]');
+    if (!add || add.disabled || typeof window.onAddToStudy !== 'function') return;
+    const cards = event.currentTarget;
+    const en = decodeURIComponent(add.dataset.trEn);
+    const ru = decodeURIComponent(add.dataset.trRu);
+    const from = add.dataset.trFrom;
+    const to = from === 'ru' ? 'en' : 'ru';
+    if (window.authManager && !window.authManager.currentUser) closeResult();
+    add.disabled = true;
+    try {
+      await window.onAddToStudy({ term: en, meta: { ru, sourceLang: from, targetLang: to, originalText: from === 'ru' ? ru : en } });
+    } finally {
+      add.disabled = false;
+      const words = uploadedWords();
+      for (const button of cards.querySelectorAll('[data-tr-en]')) {
+        const term = decodeURIComponent(button.dataset.trEn);
+        const translation = decodeURIComponent(button.dataset.trRu);
+        if (term.toLowerCase() !== en.toLowerCase()) continue;
+        const status = studyStatus(words, term, translation);
+        if (!status) continue;
+        button.disabled = true;
+        button.setAttribute('aria-label', status);
+        button.title = status;
+        button.querySelector('i').classList.replace('fa-plus', 'fa-check');
+        const label = button.querySelector('span');
+        if (label) label.textContent = status;
+      }
     }
   }
 
-  function bindOnce(){
-    if (bound) return;
-    bound = !0;
-    document.addEventListener('click', onClick, !0);
-    document.addEventListener('keypress', onKey, !0);
-    setLang('ru','en');
-  }
-
-  window.initBewordsTranslator = bindOnce;
-  document.addEventListener('DOMContentLoaded', bindOnce);
+  id('trRuBtn').onclick = () => setLanguage('ru');
+  id('trEnBtn').onclick = () => setLanguage('en');
+  id('trSwapBtn').onclick = () => setLanguage(source === 'ru' ? 'en' : 'ru');
+  id('trTranslateBtn').onclick = translate;
+  input.oninput = () => { id('trInputError').hidden = true; };
+  input.onkeydown = event => {
+    if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return;
+    event.preventDefault();
+    translate();
+  };
+  id('trResultClose').onclick = closeResult;
+  dialog.addEventListener('cancel', closeResult);
+  dialog.addEventListener('close', () => {
+    if (!dialog.open && history.state?.section === 'new-words' && historyView.hidden) {
+      id('trTranslateBtn').focus({ preventScroll: true });
+    }
+  });
+  dialog.addEventListener('click', event => { if (event.target === dialog) closeResult(); });
+  results.addEventListener('click', handleCardAction);
+  historyList.addEventListener('click', handleCardAction);
+  id('trHistoryBtn').onclick = () => {
+    uploadScroll = scrollArea.scrollTop;
+    history.pushState({ section: 'new-words', translatorHistory: true }, '');
+    syncHistoryScreen();
+  };
+  id('trHistoryBack').onclick = () => history.back();
+  historySearch.oninput = renderHistory;
+  id('trHistoryClear').onclick = () => id('trClearDialog').showModal();
+  id('trConfirmClear').onclick = () => {
+    entries = [];
+    saveHistory();
+    historySearch.value = '';
+    renderHistory();
+    id('trHistoryBack').focus({ preventScroll: true });
+  };
+  id('trClearDialog').addEventListener('close', () => {
+    if (!historyView.hidden && entries.length === 0) id('trHistoryBack').focus({ preventScroll: true });
+  });
+  window.addEventListener('popstate', () => {
+    closeResult();
+    syncHistoryScreen();
+  });
+  window.initBewordsTranslator = syncHistoryScreen;
+  setLanguage('ru');
 })();
 </script>
 <script>
@@ -1448,18 +1575,17 @@ function setLang(from, to){
   <div class="words-popup" style="background: var(--bg-primary, #fff) !important; padding:20px; border-radius:16px; width:90%; max-width:420px; max-height:80vh; overflow-y:auto; box-shadow: 0 20px 60px rgba(0,0,0,0.4);">
     
     <!-- Шапка модалки (БРОНЕБОЙНАЯ ВЕРСИЯ) -->
-    <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:15px; border-bottom:1px solid var(--border-color, #ccc); padding-bottom:10px;">
+    <div style="display:flex; gap:10px; align-items:flex-start; margin-bottom:15px; border-bottom:1px solid var(--border-color, #ccc); padding-bottom:10px;">
+      <button type="button" id="closeExportModal" class="header-icon-btn header-icon-compact" aria-label="Закрыть">
+        <i class="fas fa-times" aria-hidden="true"></i>
+      </button>
       
       <div style="flex: 1;">
-        <h3 style="margin:0 0 5px 0; color: var(--text-primary, #000) !important;">📤 Поделиться словами с другом</h3>
+        <h3 style="margin:0 0 5px 0; color: var(--text-primary, #000) !important;"><i class="fa-solid fa-arrow-up-from-bracket" aria-hidden="true"></i> Поделиться словами с другом</h3>
         <p style="font-size:0.9rem; color: var(--text-secondary, #666) !important; margin:0;">
           Выберите до 15 слов • Лимит: <span id="shareCounter" style="color: var(--primary-color, #58cc02) !important; font-weight:bold;">0</span>/15
         </p>
       </div>
-
-      <button id="closeExportModal" class="btn btn-secondary" style="width:36px; height:36px; padding:0; display:flex; align-items:center; justify-content:center; border-radius:8px; background: var(--bg-secondary, #eee) !important; color: var(--text-primary, #000) !important; border: none;">
-        <i class="fas fa-times"></i>
-      </button>
     </div>
     
     <!-- ИСПРАВЛЕНИЕ 2: Список слов теперь имеет фон var(--bg-secondary) -->
@@ -1511,6 +1637,6 @@ window.addEventListener('DOMContentLoaded', () => {
 </script>
 
 
-</body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a5e740957bb5e8cb',t:'MTc5NTM0MzM1OA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a5e740957bb5e8cb',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 
 </html>

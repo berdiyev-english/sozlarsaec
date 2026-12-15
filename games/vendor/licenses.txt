@@ -1,0 +1,10 @@
+BeWords — библиотеки шахмат и шашек
+
+jQuery 3.5.1 — jquery-LICENSE.txt
+chessboard.js 1.0.0 — chessboard-LICENSE.md
+chess.js 0.10.2 — chess-LICENSE.txt
+
+Stockfish.js 10.0.2 (Niklas Fiekas) — GPL-3.0
+Лицензия: stockfish-Copying.txt
+Соответствующий исходный код вместе со скриптом сборки: stockfish-10.0.2-source.tar.gz
+Репозиторий: https://github.com/niklasf/stockfish.js/tree/e105072e84cf8ee5dd5219e2c5be29c3b8bf8a5a

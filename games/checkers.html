@@ -5,10 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BeWords Checkers vs Bob</title>
     
-    <link rel="stylesheet" href="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="vendor/chessboard-1.0.0.min.css">
+    
 
     <style>
+    @font-face { font-family: 'Nunito'; font-weight: 600; font-display: swap;
+      src: url('../fonts/nunito-latin-600-normal.woff2') format('woff2'); }
+    @font-face { font-family: 'Nunito'; font-weight: 600; font-display: swap;
+      src: url('../fonts/nunito-cyrillic-600-normal.woff2') format('woff2'); unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+    @font-face { font-family: 'Nunito'; font-weight: 800; font-display: swap;
+      src: url('../fonts/nunito-latin-800-normal.woff2') format('woff2'); }
+    @font-face { font-family: 'Nunito'; font-weight: 800; font-display: swap;
+      src: url('../fonts/nunito-cyrillic-800-normal.woff2') format('woff2'); unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+    @font-face { font-family: 'Nunito'; font-weight: 900; font-display: swap;
+      src: url('../fonts/nunito-latin-900-normal.woff2') format('woff2'); }
+    @font-face { font-family: 'Nunito'; font-weight: 900; font-display: swap;
+      src: url('../fonts/nunito-cyrillic-900-normal.woff2') format('woff2'); unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
         /* --- СТИЛИ (БЕЖЕВЫЙ МУЛЬТЯШНЫЙ) --- */
         body {
             background-color: #fff8e1; 
@@ -279,8 +291,8 @@
         </div>
     </div>
 
-    <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
-    <script src="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.js"></script>
+    <script src="vendor/jquery-3.5.1.min.js"></script>
+    <script src="vendor/chessboard-1.0.0.min.js"></script>
     <!-- Chess.js удален, так как мы теперь играем в шашки -->
 
     <script>
@@ -550,7 +562,10 @@
             }
         }
 
+        let roundReported = false;
+
         function startGame(side) {
+            if (window.parent !== window) window.parent.postMessage('bewords:game-started', location.origin === 'null' ? '*' : location.origin);
             userSide = side;
             $('#welcome-screen').addClass('hidden');
             $('#game-container').removeClass('hidden');
@@ -577,6 +592,10 @@
         }
 
         function showGameOver(result) {
+            if (!roundReported) {
+                roundReported = true;
+                if (window.parent !== window) window.parent.postMessage('bewords:game-completed', location.origin === 'null' ? '*' : location.origin);
+            }
             var title, msg, img;
             // result: 'win' (user won), 'lose' (bob won)
             if (result === 'win') {
@@ -589,6 +608,8 @@
         }
 
         function resetGame() {
+            if (window.parent !== window) window.parent.postMessage('bewords:game-started', location.origin === 'null' ? '*' : location.origin);
+            roundReported = false;
             checkers.reset();
             board.position(checkers.getFen(), false);
             $('#game-over-screen').addClass('hidden');

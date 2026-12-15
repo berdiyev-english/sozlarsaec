@@ -1,0 +1,25 @@
+BeWords — CSS для зимней дорожки
+
+/* Светлая зима */
+.path-winter-light {
+  background: linear-gradient(180deg, #E5F4FF 0%, #D8EEFD 100%);
+}
+.path-winter-light .path-line {
+  stroke: #CFE4F5;
+}
+
+/* Тёмная зима */
+.path-winter-dark {
+  background: linear-gradient(180deg, #112233 0%, #172B3E 100%);
+}
+.path-winter-dark .path-line {
+  stroke: #294358;
+}
+
+/* Файлы в архиве:
+ - winter_tree_light.svg  (ёлочка для светлой темы)
+ - winter_tree_dark.svg   (ёлочка для тёмной темы)
+ - snowflake.svg          (снежинка, для светлой темы можно opacity: 0.85, для тёмной 0.35)
+ - snow_dot.svg           (мягкая снежная точка)
+ - snowdrift_bg.svg       (мягкие сугробы на фон)
+*/

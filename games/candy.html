@@ -1,0 +1,3657 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Конфеты: три в ряд — BeWords</title>
+
+<style>
+    @font-face { font-family: 'Nunito'; font-weight: 600; font-display: swap;
+      src: url('../fonts/nunito-latin-600-normal.woff2') format('woff2'); }
+    @font-face { font-family: 'Nunito'; font-weight: 600; font-display: swap;
+      src: url('../fonts/nunito-cyrillic-600-normal.woff2') format('woff2'); unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+    @font-face { font-family: 'Nunito'; font-weight: 700; font-display: swap;
+      src: url('../fonts/nunito-latin-700-normal.woff2') format('woff2'); }
+    @font-face { font-family: 'Nunito'; font-weight: 700; font-display: swap;
+      src: url('../fonts/nunito-cyrillic-700-normal.woff2') format('woff2'); unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+    @font-face { font-family: 'Nunito'; font-weight: 900; font-display: swap;
+      src: url('../fonts/nunito-latin-900-normal.woff2') format('woff2'); }
+    @font-face { font-family: 'Nunito'; font-weight: 900; font-display: swap;
+      src: url('../fonts/nunito-cyrillic-900-normal.woff2') format('woff2'); unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+  :root {
+    --pink-1: #ff4b8b;
+    --pink-2: #ff1e6d;
+    --gold-1: #fff3a1;
+    --gold-2: #ffca28;
+    --gold-3: #e68a00;
+  }
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  body, html {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: radial-gradient(circle at 50% 22%, #ff85c0 0%, #c837ab 42%, #4a0e78 100%);
+    color: #fff;
+    touch-action: none;
+  }
+
+  /* Global strict SVG sizing so icons never overflow or look crooked */
+  svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+  }
+
+  .svg-box {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* Animated Pink Candy Wallpaper Background */
+  .bg-decor {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 15% 20%, rgba(255, 255, 255, 0.25) 0%, transparent 30%),
+      radial-gradient(circle at 85% 80%, rgba(255, 105, 180, 0.3) 0%, transparent 35%),
+      radial-gradient(circle at 50% 50%, rgba(255, 230, 100, 0.14) 0%, transparent 50%);
+  }
+
+  .floating-bubble {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.5), rgba(255,182,213,0.08));
+    box-shadow: inset 0 0 15px rgba(255,255,255,0.4);
+    animation: floatUp linear infinite;
+  }
+
+  @keyframes floatUp {
+    0% { transform: translateY(110vh) scale(0.8) rotate(0deg); opacity: 0; }
+    15% { opacity: 0.6; }
+    85% { opacity: 0.6; }
+    100% { transform: translateY(-20vh) scale(1.2) rotate(360deg); opacity: 0; }
+  }
+
+  /* Screens */
+  .screen {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    transition: opacity 0.35s ease, transform 0.35s ease;
+    padding: 10px;
+  }
+
+  .screen.hidden {
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(1.05);
+  }
+
+  /* =========================================================
+     WELCOME SCREEN (PINK GLOSSY STYLE)
+     ========================================================= */
+  #welcome-screen {
+    z-index: 20;
+    text-align: center;
+  }
+
+  .top-bar-welcome {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    right: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 460px;
+    margin: 0 auto;
+    z-index: 5;
+  }
+
+  .pill-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: linear-gradient(180deg, rgba(255, 105, 180, 0.45), rgba(75, 10, 110, 0.75));
+    border: 2.5px solid #ffe57f;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-weight: 900;
+    font-size: 0.92rem;
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3), inset 0 2px 3px rgba(255,255,255,0.4);
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+  .pill-badge:active { transform: scale(0.93); }
+  .pill-badge .svg-box { width: 20px; height: 20px; }
+
+  .logo-container {
+    position: relative;
+    margin-bottom: 14px;
+    animation: logoFloat 3s ease-in-out infinite;
+  }
+
+  @keyframes logoFloat {
+    0%, 100% { transform: translateY(0) rotate(-1deg); }
+    50% { transform: translateY(-8px) rotate(1deg); }
+  }
+
+  .logo-title {
+    font-size: clamp(2.5rem, 8.5vw, 4.1rem);
+    font-weight: 900;
+    line-height: 0.94;
+    text-transform: uppercase;
+    color: #fff;
+    text-shadow:
+      0 3px 0 #d80056,
+      0 6px 0 #9e003f,
+      0 9px 18px rgba(0,0,0,0.5),
+      0 0 25px rgba(255, 105, 180, 0.85);
+    letter-spacing: -1px;
+  }
+
+  .logo-title span {
+    display: block;
+    font-size: 0.64em;
+    background: linear-gradient(180deg, #fff8b0 0%, #ffd000 50%, #ff8800 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 4px 0 #7a2900) drop-shadow(0 7px 12px rgba(0,0,0,0.45));
+    letter-spacing: 3px;
+    margin-top: 4px;
+  }
+
+  .infinity-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(135deg, #ff2a85 0%, #8a11ff 100%);
+    border: 2.5px solid #fff;
+    padding: 5px 16px;
+    border-radius: 999px;
+    font-weight: 900;
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+    margin-top: 10px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.35);
+    text-transform: uppercase;
+  }
+  .infinity-badge .svg-box { width: 22px; height: 14px; }
+
+  .welcome-card {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 182, 225, 0.14) 100%);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 3px solid rgba(255, 255, 255, 0.7);
+    border-radius: 28px;
+    padding: 18px 20px;
+    width: min(92vw, 390px);
+    box-shadow: 0 18px 40px rgba(0,0,0,0.35), inset 0 2px 10px rgba(255,255,255,0.45);
+    margin-bottom: 18px;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .stat-box {
+    background: rgba(70, 10, 95, 0.52);
+    border: 2px solid rgba(255,255,255,0.4);
+    border-radius: 16px;
+    padding: 8px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .stat-label {
+    font-size: 0.66rem;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: #ffd6f0;
+    font-weight: 700;
+  }
+
+  .stat-value {
+    font-size: 1.25rem;
+    font-weight: 900;
+    color: #fff;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.4);
+    margin-top: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+  .stat-value .svg-box { width: 18px; height: 18px; }
+
+  .next-mission-preview {
+    background: linear-gradient(135deg, rgba(255,255,255,0.28), rgba(255,255,255,0.1));
+    border-radius: 16px;
+    padding: 9px 12px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #fff;
+    border: 1.5px solid rgba(255,255,255,0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.35);
+  }
+  .next-mission-preview .svg-box { width: 24px; height: 24px; }
+
+  .welcome-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: min(88vw, 320px);
+  }
+
+  .welcome-sub-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  /* Glossy 3D Candy Buttons */
+  .btn-glossy {
+    position: relative;
+    border: 2.5px solid #fff;
+    outline: none;
+    cursor: pointer;
+    padding: 14px 26px;
+    font-family: inherit;
+    font-size: 1.22rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: #fff;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #ff7eb3 0%, #ff146a 52%, #c90049 100%);
+    box-shadow:
+      0 6px 0 #7a002b,
+      0 10px 22px rgba(0,0,0,0.42),
+      inset 0 3px 2px rgba(255,255,255,0.7);
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+    text-shadow: 0 2px 3px rgba(0,0,0,0.45);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+  }
+  .btn-glossy .svg-box { width: 22px; height: 22px; }
+
+  .btn-glossy::before {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 14px;
+    right: 14px;
+    height: 40%;
+    border-radius: 999px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.68), rgba(255,255,255,0.05));
+    pointer-events: none;
+  }
+
+  .btn-glossy:active {
+    transform: translateY(4px) scale(0.98);
+    box-shadow:
+      0 2px 0 #7a002b,
+      0 5px 10px rgba(0,0,0,0.42),
+      inset 0 3px 2px rgba(255,255,255,0.7);
+  }
+
+  .btn-glossy.btn-green {
+    background: linear-gradient(180deg, #6bff8b 0%, #16c93d 52%, #0a8f27 100%);
+    box-shadow:
+      0 6px 0 #045414,
+      0 10px 22px rgba(0,0,0,0.42),
+      inset 0 3px 2px rgba(255,255,255,0.7);
+  }
+  .btn-glossy.btn-green:active {
+    box-shadow: 0 2px 0 #045414, 0 5px 10px rgba(0,0,0,0.42);
+  }
+
+  .btn-glossy.btn-blue {
+    background: linear-gradient(180deg, #6ad0ff 0%, #1488ff 52%, #0057c2 100%);
+    box-shadow:
+      0 5px 0 #003478,
+      0 8px 18px rgba(0,0,0,0.38),
+      inset 0 3px 2px rgba(255,255,255,0.7);
+    font-size: 0.92rem;
+    padding: 11px 14px;
+  }
+  .btn-glossy.btn-blue:active {
+    box-shadow: 0 2px 0 #003478, 0 4px 10px rgba(0,0,0,0.38);
+  }
+
+  .btn-glossy.btn-gold {
+    background: linear-gradient(180deg, #ffe566 0%, #ff9900 52%, #cc5200 100%);
+    box-shadow:
+      0 5px 0 #7a2900,
+      0 8px 18px rgba(0,0,0,0.38),
+      inset 0 3px 2px rgba(255,255,255,0.7);
+    font-size: 0.92rem;
+    padding: 11px 14px;
+  }
+  .btn-glossy.btn-gold:active {
+    box-shadow: 0 2px 0 #7a2900, 0 4px 10px rgba(0,0,0,0.38);
+  }
+
+  /* =========================================================
+     GAME SCREEN LAYOUT & HUD
+     ========================================================= */
+  #game-screen {
+    justify-content: space-between;
+    max-width: 460px;
+    margin: 0 auto;
+    padding: 6px 10px 10px;
+  }
+
+  .hud-panel {
+    width: 100%;
+    background: linear-gradient(180deg, rgba(255,255,255,0.32) 0%, rgba(255,180,225,0.16) 100%);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 2.5px solid rgba(255,255,255,0.75);
+    border-radius: 22px;
+    padding: 7px 10px;
+    box-shadow: 0 8px 22px rgba(0,0,0,0.28), inset 0 2px 6px rgba(255,255,255,0.45);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .hud-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .level-pill {
+    background: linear-gradient(135deg, #ff2a7a, #9b2def);
+    border: 2px solid #fff;
+    border-radius: 13px;
+    padding: 4px 10px;
+    font-weight: 900;
+    font-size: 0.85rem;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.25);
+    white-space: nowrap;
+  }
+
+  .moves-counter-box {
+    position: relative;
+    background: radial-gradient(circle at 50% 30%, #fff 0%, #ffe0f0 100%);
+    border: 3px solid #ff1e6d;
+    border-radius: 16px;
+    padding: 2px 13px;
+    text-align: center;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+    min-width: 72px;
+    transition: transform 0.2s;
+  }
+  .moves-counter-box.pulse-shoot {
+    animation: movesShootPulse 0.25s ease-out;
+  }
+  @keyframes movesShootPulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.22); border-color: #ffd700; box-shadow: 0 0 18px #ffd700; }
+    100% { transform: scale(1); }
+  }
+
+  .moves-label {
+    font-size: 0.56rem;
+    font-weight: 900;
+    color: #b8004c;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+  }
+
+  .moves-value {
+    font-size: 1.35rem;
+    font-weight: 900;
+    color: #5c0029;
+    line-height: 1.05;
+  }
+
+  .moves-value.low-moves {
+    color: #ff0033;
+    animation: pulseDanger 0.7s ease-in-out infinite;
+  }
+
+  @keyframes pulseDanger {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.18); }
+  }
+
+  .hud-controls {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+  }
+
+  .coin-hud-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(55, 10, 85, 0.7);
+    border: 2px solid #ffd700;
+    border-radius: 12px;
+    padding: 4px 8px;
+    font-weight: 900;
+    font-size: 0.82rem;
+    color: #fff;
+  }
+  .coin-hud-pill .svg-box { width: 16px; height: 16px; }
+
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+    border: 2px solid rgba(255,255,255,0.85);
+    background: linear-gradient(180deg, rgba(255,105,180,0.55), rgba(90,15,130,0.7));
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.25);
+    transition: transform 0.1s;
+    padding: 6px;
+  }
+  .icon-btn:active { transform: scale(0.9); }
+
+  /* Goal & Score Bar Row */
+  .hud-bottom-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .targets-container {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(50, 5, 80, 0.55);
+    border: 1.5px solid rgba(255,255,255,0.45);
+    border-radius: 13px;
+    padding: 3px 8px;
+    min-height: 34px;
+  }
+
+  .target-title {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    font-weight: 900;
+    color: #ffd1ec;
+    margin-right: 2px;
+  }
+
+  .target-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(255,255,255,0.18);
+    border-radius: 9px;
+    padding: 2px 6px;
+    font-weight: 900;
+    font-size: 0.84rem;
+  }
+  .target-item .svg-box { width: 20px; height: 20px; }
+
+  .target-item.completed {
+    background: rgba(46, 213, 115, 0.4);
+    border: 1px solid #7bed9f;
+    color: #a4ffbf;
+  }
+
+  /* Progress & Stars Bar */
+  .score-progress-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .score-numbers {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.72rem;
+    font-weight: 900;
+    color: #fff;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+  }
+
+  .progress-track {
+    position: relative;
+    height: 12px;
+    background: rgba(35, 0, 60, 0.65);
+    border-radius: 999px;
+    border: 1.5px solid rgba(255,255,255,0.55);
+    overflow: visible;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #ffdd00, #ff4b8b, #00e5ff);
+    box-shadow: 0 0 10px rgba(255, 215, 0, 0.8);
+    transition: width 0.25s ease-out;
+  }
+
+  .star-marker {
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%) scale(0.85);
+    width: 19px;
+    height: 19px;
+    filter: grayscale(1) brightness(0.75);
+    transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275), filter 0.25s;
+  }
+
+  .star-marker.earned {
+    filter: grayscale(0) brightness(1.15) drop-shadow(0 0 5px #ffd700);
+    transform: translate(-50%, -50%) scale(1.22);
+  }
+
+  /* =========================================================
+     BOARD AREA & HAMMER TARGETING
+     ========================================================= */
+  .board-wrapper {
+    position: relative;
+    width: min(92vw, 52vh, 410px);
+    height: min(92vw, 52vh, 410px);
+    padding: 7px;
+    border-radius: 24px;
+    background: linear-gradient(145deg, rgba(255,255,255,0.5), rgba(255,182,225,0.2));
+    border: 3.5px solid rgba(255,255,255,0.85);
+    box-shadow:
+      0 14px 35px rgba(0,0,0,0.42),
+      inset 0 0 15px rgba(255, 180, 225, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .board-wrapper.hammer-mode {
+    border-color: #ffd700;
+    box-shadow: 0 0 26px rgba(255, 215, 0, 0.9), inset 0 0 16px rgba(255, 215, 0, 0.5);
+    animation: borderPulse 1s infinite;
+  }
+
+  @keyframes borderPulse {
+    0%, 100% { border-color: #ffd700; }
+    50% { border-color: #ff2a85; }
+  }
+
+  /* Floating Hammer Mode Instruction Pill */
+  .hammer-floating-tip {
+    position: absolute;
+    top: -16px;
+    left: 50%;
+    transform: translateX(-50%) scale(0);
+    background: linear-gradient(180deg, #ffe566 0%, #ff8800 100%);
+    color: #4a1500;
+    border: 2.5px solid #fff;
+    border-radius: 999px;
+    padding: 4px 14px;
+    font-size: 0.74rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    z-index: 40;
+    pointer-events: none;
+    transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  .board-wrapper.hammer-mode .hammer-floating-tip {
+    transform: translateX(-50%) scale(1);
+  }
+
+  #board {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 16px;
+    overflow: hidden;
+    background: rgba(42, 8, 72, 0.68);
+    box-shadow: inset 0 4px 12px rgba(0,0,0,0.55);
+  }
+
+  /* Grid Cells & Jelly */
+  .grid-cell {
+    position: absolute;
+    width: 12.5%;
+    height: 12.5%;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .grid-cell.even { background: rgba(255, 255, 255, 0.07); }
+  .grid-cell.odd { background: rgba(0, 0, 0, 0.14); }
+
+  .grid-cell.jelly::after {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    border-radius: 9px;
+    background: radial-gradient(circle at 30% 30%, rgba(120, 235, 255, 0.75), rgba(165, 85, 255, 0.65));
+    border: 2px solid rgba(220, 250, 255, 0.92);
+    box-shadow: inset 0 0 8px rgba(255,255,255,0.85), 0 0 8px rgba(0, 210, 255, 0.5);
+    animation: jellyWobble 2.5s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  @keyframes jellyWobble {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(0.95); }
+  }
+
+  /* Candies - Strictly 0 padding so SVG fills tile properly */
+  .candy {
+    position: absolute;
+    width: 12.5%;
+    height: 12.5%;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: grab;
+    transition: top 0.24s cubic-bezier(0.22, 1, 0.36, 1), left 0.24s cubic-bezier(0.22, 1, 0.36, 1), transform 0.18s ease, opacity 0.18s ease;
+    z-index: 5;
+    will-change: top, left, transform;
+  }
+
+  .candy svg {
+    width: 86%;
+    height: 86%;
+    display: block;
+    pointer-events: none;
+    overflow: visible;
+  }
+
+  .candy.selected {
+    transform: scale(1.18);
+    z-index: 12;
+  }
+
+  .candy.selected svg {
+    animation: candyPulse 0.6s ease-in-out infinite alternate;
+  }
+
+  @keyframes candyPulse {
+    from { transform: scale(0.96) rotate(-4deg); }
+    to { transform: scale(1.08) rotate(4deg); }
+  }
+
+  .candy.hint-glow {
+    animation: hintBounce 0.8s ease-in-out infinite;
+    z-index: 11;
+  }
+
+  @keyframes hintBounce {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.22); }
+  }
+
+  .candy.matching {
+    transform: scale(0) rotate(25deg) !important;
+    opacity: 0 !important;
+  }
+
+  /* Animated Hammer Swing Overlay on Board */
+  .hammer-swing-fx {
+    position: absolute;
+    width: 68px;
+    height: 68px;
+    z-index: 60;
+    pointer-events: none;
+    transform-origin: 20% 80%;
+    filter: drop-shadow(0 6px 12px rgba(0,0,0,0.6));
+    animation: hammerSmashAnim 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  @keyframes hammerSmashAnim {
+    0% { transform: translate(-20%, -70%) rotate(35deg) scale(0.5); opacity: 0; }
+    45% { transform: translate(-20%, -70%) rotate(50deg) scale(1.25); opacity: 1; }
+    80% { transform: translate(-20%, -70%) rotate(-32deg) scale(1.15); opacity: 1; }
+    100% { transform: translate(-20%, -70%) rotate(-20deg) scale(0.9); opacity: 0; }
+  }
+
+  /* =========================================================
+     REDESIGNED SYMMETRICAL 3D BOOSTER DOCK (BOTTOM BAR)
+     ========================================================= */
+  .boosters-dock {
+    width: min(92vw, 410px);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    padding: 4px 0 6px;
+  }
+
+  .booster-card {
+    position: relative;
+    border: 2.5px solid rgba(255, 255, 255, 0.85);
+    border-radius: 20px;
+    background: linear-gradient(180deg, rgba(255, 130, 195, 0.55) 0%, rgba(120, 25, 175, 0.75) 100%);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    padding: 7px 4px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    cursor: pointer;
+    box-shadow:
+      0 5px 0 rgba(70, 5, 105, 0.9),
+      0 8px 16px rgba(0, 0, 0, 0.38),
+      inset 0 2px 3px rgba(255, 255, 255, 0.65);
+    transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.2s, background 0.2s;
+    color: #fff;
+    outline: none;
+  }
+
+  /* Glossy top shine on each booster button */
+  .booster-card::before {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 10px;
+    right: 10px;
+    height: 32%;
+    border-radius: 999px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.5), rgba(255,255,255,0.02));
+    pointer-events: none;
+  }
+
+  .booster-card:active {
+    transform: translateY(4px) scale(0.96);
+    box-shadow:
+      0 1px 0 rgba(70, 5, 105, 0.9),
+      0 4px 8px rgba(0, 0, 0, 0.35),
+      inset 0 2px 3px rgba(255, 255, 255, 0.65);
+  }
+
+  .booster-card.active-booster {
+    border-color: #ffd700;
+    background: linear-gradient(180deg, #ffe066 0%, #ff7b00 100%);
+    box-shadow:
+      0 5px 0 #993d00,
+      0 0 22px rgba(255, 215, 0, 0.95),
+      inset 0 2px 4px rgba(255, 255, 255, 0.8);
+    animation: activeBoosterBounce 0.75s ease-in-out infinite alternate;
+  }
+
+  @keyframes activeBoosterBounce {
+    from { transform: translateY(0); }
+    to { transform: translateY(-4px); }
+  }
+
+  .booster-icon-wrap {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.35));
+  }
+
+  .booster-title {
+    font-size: 0.65rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    color: #fff;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.55);
+    white-space: nowrap;
+    letter-spacing: 0.3px;
+  }
+
+  /* Overlapping Golden Price Pill at bottom of each Booster Card */
+  .booster-price-tag {
+    position: absolute;
+    bottom: -9px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(180deg, #4a0e78 0%, #250442 100%);
+    border: 2px solid #ffd700;
+    border-radius: 999px;
+    padding: 1px 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    font-size: 0.7rem;
+    font-weight: 900;
+    color: #ffd700;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.45);
+    white-space: nowrap;
+  }
+  .booster-price-tag .coin-mini {
+    width: 12px;
+    height: 12px;
+    display: inline-flex;
+  }
+
+  /* =========================================================
+     PARTICLES, LASERS & FLOATING TEXT
+     ========================================================= */
+  .floating-score {
+    position: absolute;
+    font-weight: 900;
+    font-size: 1.15rem;
+    color: #fff;
+    text-shadow: 0 2px 0 #c90049, 0 4px 8px rgba(0,0,0,0.6);
+    pointer-events: none;
+    z-index: 30;
+    animation: floatScoreUp 0.85s ease-out forwards;
+  }
+
+  @keyframes floatScoreUp {
+    0% { transform: translate(-50%, 0) scale(0.6); opacity: 1; }
+    30% { transform: translate(-50%, -14px) scale(1.15); opacity: 1; }
+    100% { transform: translate(-50%, -44px) scale(0.95); opacity: 0; }
+  }
+
+  .praise-banner {
+    position: fixed;
+    top: 46%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    font-size: clamp(2.1rem, 8vw, 3.3rem);
+    font-weight: 900;
+    text-transform: uppercase;
+    color: #fff;
+    text-shadow:
+      0 4px 0 #d60052,
+      0 8px 20px rgba(0,0,0,0.65),
+      0 0 25px #ff99cc;
+    pointer-events: none;
+    z-index: 150;
+    white-space: nowrap;
+    animation: praisePop 1.1s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+  }
+
+  @keyframes praisePop {
+    0% { transform: translate(-50%, -50%) scale(0) rotate(-10deg); opacity: 0; }
+    30% { transform: translate(-50%, -50%) scale(1.18) rotate(3deg); opacity: 1; }
+    70% { transform: translate(-50%, -50%) scale(1) rotate(0deg); opacity: 1; }
+    100% { transform: translate(-50%, -75%) scale(0.8); opacity: 0; }
+  }
+
+  .particle {
+    position: absolute;
+    pointer-events: none;
+    border-radius: 50%;
+    z-index: 25;
+    animation: particleBurst 0.6s ease-out forwards;
+  }
+
+  @keyframes particleBurst {
+    0% { transform: translate(0, 0) scale(1); opacity: 1; }
+    100% { transform: translate(var(--dx), var(--dy)) scale(0); opacity: 0; }
+  }
+
+  .laser-beam {
+    position: absolute;
+    background: linear-gradient(90deg, rgba(255,255,255,0), #fff, #ffeb3b, #fff, rgba(255,255,255,0));
+    box-shadow: 0 0 18px #ffeb3b, 0 0 30px #ff0077;
+    z-index: 24;
+    pointer-events: none;
+    animation: beamFlash 0.38s ease-out forwards;
+  }
+
+  @keyframes beamFlash {
+    0% { opacity: 1; transform: scale(0.3); }
+    40% { opacity: 1; transform: scale(1.1); }
+    100% { opacity: 0; transform: scale(1.4); }
+  }
+
+  .sugar-comet {
+    position: fixed;
+    width: 28px;
+    height: 28px;
+    z-index: 80;
+    pointer-events: none;
+    filter: drop-shadow(0 0 10px #ffd700) drop-shadow(0 0 20px #ff146a);
+    transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.3, 1), opacity 0.3s;
+  }
+
+  /* =========================================================
+     MODALS & ULTRA-DOPAMINE VICTORY SCREEN (PINK + GOLD)
+     ========================================================= */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(25, 0, 45, 0.76);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+    padding: 14px;
+    overflow: hidden;
+  }
+
+  .modal-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .modal-card {
+    background: linear-gradient(180deg, #ff7eb3 0%, #b833ff 52%, #520d87 100%);
+    border: 4px solid #fff;
+    border-radius: 30px;
+    padding: 22px 20px;
+    width: min(92vw, 390px);
+    max-height: 92vh;
+    overflow-y: auto;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.6), inset 0 4px 12px rgba(255,255,255,0.5);
+    transform: scale(0.8);
+    transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    position: relative;
+  }
+
+  .modal-overlay.active .modal-card {
+    transform: scale(1);
+  }
+
+  .modal-title {
+    font-size: 1.7rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    color: #fff;
+    text-shadow: 0 3px 0 #7a003c, 0 6px 14px rgba(0,0,0,0.45);
+    margin-bottom: 6px;
+  }
+
+  .modal-subtitle {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #ffe6f4;
+    margin-bottom: 14px;
+  }
+
+  /* Rotating Sunburst Behind Win Card */
+  .win-sunburst {
+    position: absolute;
+    width: 680px;
+    height: 680px;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.6;
+    animation: spinRays 18s linear infinite;
+  }
+  @keyframes spinRays {
+    from { transform: translate(-50%, -50%) rotate(0deg); }
+    to { transform: translate(-50%, -50%) rotate(360deg); }
+  }
+
+  #confetti-container {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 120;
+    overflow: hidden;
+  }
+
+  .confetti-piece {
+    position: absolute;
+    width: 11px;
+    height: 18px;
+    border-radius: 3px;
+    opacity: 0.95;
+    animation: confettiFall linear forwards;
+  }
+  @keyframes confettiFall {
+    0% { transform: translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) rotateZ(0deg); opacity: 1; }
+    85% { opacity: 1; }
+    100% { transform: translate3d(var(--cx), var(--cy), 0) rotateX(720deg) rotateY(540deg) rotateZ(360deg); opacity: 0; }
+  }
+
+  .win-card {
+    z-index: 2;
+    overflow: visible;
+    padding-top: 24px;
+    background: linear-gradient(180deg, #ff6ead 0%, #9b2def 52%, #460b73 100%);
+    border: 4px solid #ffe57f;
+    box-shadow:
+      0 22px 60px rgba(0,0,0,0.7),
+      0 0 35px rgba(255, 200, 50, 0.45),
+      inset 0 4px 14px rgba(255,255,255,0.6);
+  }
+
+  .win-card.shake-impact {
+    animation: cardImpactShake 0.28s ease-out;
+  }
+  @keyframes cardImpactShake {
+    0% { transform: scale(1) translate(0, 0) rotate(0deg); }
+    25% { transform: scale(1.03) translate(-5px, 4px) rotate(-1.5deg); }
+    50% { transform: scale(0.99) translate(5px, -4px) rotate(1.5deg); }
+    75% { transform: scale(1.01) translate(-3px, 2px) rotate(-0.8deg); }
+    100% { transform: scale(1) translate(0, 0) rotate(0deg); }
+  }
+
+  /* Top Coin Bank Pill on Win Screen */
+  .win-bank-pill {
+    position: absolute;
+    top: -18px;
+    right: 16px;
+    background: linear-gradient(180deg, #5a108f, #2a044a);
+    border: 3px solid #ffd700;
+    border-radius: 999px;
+    padding: 5px 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 900;
+    font-size: 1rem;
+    color: #fff;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.5), 0 0 12px rgba(255,215,0,0.45);
+    z-index: 15;
+  }
+  .win-bank-pill .svg-box { width: 20px; height: 20px; }
+  .win-bank-pill.coin-hit {
+    animation: bankCoinHit 0.22s ease-out;
+  }
+  @keyframes bankCoinHit {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.25); border-color: #fff; box-shadow: 0 0 22px #ffd700; }
+    100% { transform: scale(1); }
+  }
+
+  .win-praise-chip {
+    display: inline-block;
+    background: linear-gradient(180deg, #fff394 0%, #ffb700 100%);
+    color: #5c1900;
+    font-weight: 900;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    padding: 4px 16px;
+    border-radius: 999px;
+    border: 2px solid #fff;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.35);
+    margin-bottom: 6px;
+    transform: scale(0);
+    transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  .win-praise-chip.show { transform: scale(1); }
+
+  /* Arched 3-Star Pedestal */
+  .modal-stars {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 14px;
+    margin: 8px 0 14px;
+    height: 84px;
+    position: relative;
+  }
+
+  .star-pedestal-slot {
+    position: relative;
+    width: 66px;
+    height: 66px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .star-pedestal-slot.slot-center {
+    width: 80px;
+    height: 80px;
+    transform: translateY(-10px);
+  }
+
+  .star-pedestal-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.45;
+  }
+
+  .modal-star {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform: scale(0) rotate(-45deg);
+    opacity: 0;
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  .modal-star.slam-earned {
+    animation: starSlamIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+               starIdleFloat 2.4s ease-in-out 0.6s infinite alternate;
+  }
+
+  @keyframes starSlamIn {
+    0% {
+      transform: scale(3.4) rotate(-40deg) translateY(-40px);
+      opacity: 0;
+      filter: brightness(2) drop-shadow(0 0 30px #fff);
+    }
+    55% {
+      transform: scale(0.84) rotate(6deg) translateY(0);
+      opacity: 1;
+      filter: brightness(1.5) drop-shadow(0 0 22px #ffd700);
+    }
+    78% { transform: scale(1.16) rotate(-3deg); opacity: 1; }
+    100% {
+      transform: scale(1) rotate(0deg);
+      opacity: 1;
+      filter: drop-shadow(0 6px 12px rgba(0,0,0,0.45)) drop-shadow(0 0 16px rgba(255, 215, 0, 0.85));
+    }
+  }
+
+  @keyframes starIdleFloat {
+    0% { transform: scale(1) translateY(0) rotate(-2deg); }
+    100% { transform: scale(1.07) translateY(-4px) rotate(2deg); }
+  }
+
+  .star-shockwave {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 4px solid #fff59d;
+    box-shadow: 0 0 18px #ffd700, inset 0 0 12px #ffd700;
+    pointer-events: none;
+    z-index: 2;
+    animation: shockwaveExpand 0.55s ease-out forwards;
+  }
+  @keyframes shockwaveExpand {
+    0% { width: 15px; height: 15px; opacity: 1; border-width: 6px; }
+    100% { width: 135px; height: 135px; opacity: 0; border-width: 1px; }
+  }
+
+  .star-sparkle {
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    pointer-events: none;
+    z-index: 4;
+    animation: sparkleFly 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  @keyframes sparkleFly {
+    0% { transform: translate(0, 0) scale(0.3) rotate(0deg); opacity: 1; }
+    50% { opacity: 1; }
+    100% { transform: translate(var(--sx), var(--sy)) scale(0) rotate(180deg); opacity: 0; }
+  }
+
+  .modal-score-box {
+    position: relative;
+    background: rgba(35, 0, 65, 0.55);
+    border-radius: 18px;
+    padding: 11px 14px;
+    margin-bottom: 12px;
+    border: 2px solid rgba(255,255,255,0.4);
+    box-shadow: inset 0 3px 10px rgba(0,0,0,0.4);
+  }
+
+  .new-record-badge {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%) scale(0);
+    background: linear-gradient(90deg, #ff146a, #ff8800);
+    border: 2px solid #fff;
+    color: #fff;
+    font-size: 0.68rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    padding: 2px 10px;
+    border-radius: 999px;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.4);
+    white-space: nowrap;
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  .new-record-badge.show {
+    transform: translateX(-50%) scale(1);
+    animation: recordPulse 1s ease-in-out infinite alternate;
+  }
+  @keyframes recordPulse {
+    from { transform: translateX(-50%) scale(1); }
+    to { transform: translateX(-50%) scale(1.1); }
+  }
+
+  .modal-score-val {
+    font-size: 2.1rem;
+    font-weight: 900;
+    color: #ffe600;
+    text-shadow: 0 3px 0 #7a3b00, 0 0 14px rgba(255, 230, 0, 0.55);
+    line-height: 1.05;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .coin-reward-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 215, 0, 0.25);
+    border: 2px solid #ffd700;
+    padding: 4px 14px;
+    border-radius: 999px;
+    font-weight: 900;
+    color: #fff;
+    margin-top: 6px;
+    font-size: 0.98rem;
+  }
+  .coin-reward-badge .svg-box { width: 20px; height: 20px; }
+
+  /* Dopamine Lucky Multiplier Bar */
+  .lucky-bonus-box {
+    background: rgba(35, 0, 65, 0.52);
+    border: 2px solid rgba(255, 215, 0, 0.6);
+    border-radius: 18px;
+    padding: 9px 12px;
+    margin-bottom: 12px;
+  }
+  .lucky-bonus-title {
+    font-size: 0.7rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    color: #ffe699;
+    margin-bottom: 5px;
+    letter-spacing: 0.6px;
+  }
+  .multiplier-bar-track {
+    position: relative;
+    height: 22px;
+    border-radius: 999px;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 1fr 1.1fr 0.9fr 1.1fr 1fr;
+    border: 2px solid #fff;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.4);
+    margin-bottom: 8px;
+  }
+  .mult-zone {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.72rem;
+    font-weight: 900;
+    color: #fff;
+  }
+  .mult-zone.z-15 { background: #1488ff; }
+  .mult-zone.z-20 { background: #b833ff; }
+  .mult-zone.z-30 { background: linear-gradient(180deg, #ffdd00, #ff6600); color: #4a1500; }
+
+  .multiplier-needle {
+    position: absolute;
+    top: -3px;
+    bottom: -3px;
+    width: 8px;
+    background: #fff;
+    border: 2px solid #ff0055;
+    border-radius: 4px;
+    box-shadow: 0 0 10px #fff;
+    left: 50%;
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+
+  .flying-coin {
+    position: fixed;
+    width: 28px;
+    height: 28px;
+    z-index: 150;
+    pointer-events: none;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.45)) drop-shadow(0 0 8px #ffd700);
+  }
+
+  /* Daily Reward Grid */
+  .daily-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .daily-day-card {
+    background: rgba(40, 0, 70, 0.55);
+    border: 2px solid rgba(255,255,255,0.35);
+    border-radius: 14px;
+    padding: 8px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .daily-day-card.day-7 {
+    grid-column: span 2;
+    background: linear-gradient(135deg, rgba(255,215,0,0.35), rgba(255,100,0,0.35));
+    border-color: #ffd700;
+  }
+  .daily-day-card.claimed {
+    opacity: 0.65;
+    border-color: #2ed573;
+    background: rgba(46, 213, 115, 0.25);
+  }
+  .daily-day-card.today {
+    border-color: #ffd700;
+    background: linear-gradient(180deg, rgba(255,215,0,0.45), rgba(255,0,120,0.35));
+    box-shadow: 0 0 15px rgba(255, 215, 0, 0.7);
+    transform: scale(1.05);
+  }
+  .daily-day-num {
+    font-size: 0.66rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    color: #ffd6f0;
+  }
+  .daily-day-icon { width: 26px; height: 26px; }
+  .daily-day-amount { font-size: 0.82rem; font-weight: 900; color: #fff; }
+
+  /* Help List */
+  .help-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    text-align: left;
+    margin-bottom: 16px;
+  }
+  .help-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(40, 0, 70, 0.52);
+    border: 1.5px solid rgba(255,255,255,0.35);
+    border-radius: 16px;
+    padding: 9px 12px;
+  }
+  .help-icon {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .help-text {
+    font-size: 0.8rem;
+    line-height: 1.3;
+    color: #fff;
+  }
+  .help-text strong {
+    display: block;
+    font-size: 0.88rem;
+    color: #ffe600;
+    margin-bottom: 2px;
+  }
+
+  .lose-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  body {
+    --quiz-surface: #411965;
+    --quiz-ink: #fff;
+    --quiz-edge: #bb8de8;
+    --quiz-accent: #218542;
+    --quiz-shadow: #0c5523;
+  }
+
+  #win-quiz-hint {
+    margin: 0 0 8px;
+    color: #fff;
+    font-size: .9rem;
+    font-weight: 700;
+  }
+</style>
+<link rel="stylesheet" href="level-quiz.css">
+</head>
+<body>
+
+<!-- Shared SVG Gradients (1x1 offscreen so all browsers render SVG gradients reliably) -->
+<svg width="1" height="1" style="position:fixed; top:-9999px; left:-9999px; opacity:0; pointer-events:none;" aria-hidden="true">
+  <defs>
+    <radialGradient id="g-red" cx="35%" cy="30%" r="65%">
+      <stop offset="0%" stop-color="#ff8da1"/>
+      <stop offset="45%" stop-color="#ff1e42"/>
+      <stop offset="100%" stop-color="#9e001c"/>
+    </radialGradient>
+    <radialGradient id="g-org" cx="35%" cy="30%" r="65%">
+      <stop offset="0%" stop-color="#ffdf85"/>
+      <stop offset="45%" stop-color="#ff8800"/>
+      <stop offset="100%" stop-color="#b34700"/>
+    </radialGradient>
+    <radialGradient id="g-yel" cx="35%" cy="30%" r="65%">
+      <stop offset="0%" stop-color="#ffffb5"/>
+      <stop offset="45%" stop-color="#ffdd00"/>
+      <stop offset="100%" stop-color="#c48b00"/>
+    </radialGradient>
+    <radialGradient id="g-grn" cx="35%" cy="30%" r="65%">
+      <stop offset="0%" stop-color="#a8ff9e"/>
+      <stop offset="45%" stop-color="#1fd655"/>
+      <stop offset="100%" stop-color="#066e24"/>
+    </radialGradient>
+    <radialGradient id="g-blu" cx="35%" cy="30%" r="65%">
+      <stop offset="0%" stop-color="#a6f0ff"/>
+      <stop offset="45%" stop-color="#00a2ff"/>
+      <stop offset="100%" stop-color="#004494"/>
+    </radialGradient>
+    <radialGradient id="g-pur" cx="35%" cy="30%" r="65%">
+      <stop offset="0%" stop-color="#f2a6ff"/>
+      <stop offset="45%" stop-color="#b721ff"/>
+      <stop offset="100%" stop-color="#520085"/>
+    </radialGradient>
+    <radialGradient id="g-bomb" cx="35%" cy="30%" r="65%">
+      <stop offset="0%" stop-color="#7a5230"/>
+      <stop offset="50%" stop-color="#3d2210"/>
+      <stop offset="100%" stop-color="#1a0c04"/>
+    </radialGradient>
+    <linearGradient id="g-gold" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fff6a9"/>
+      <stop offset="50%" stop-color="#ffd000"/>
+      <stop offset="100%" stop-color="#df7a00"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<!-- Confetti Container -->
+<div id="confetti-container"></div>
+
+<!-- Animated Pink Candy Background -->
+<div class="bg-decor" id="bg-decor"></div>
+
+<!-- WELCOME SCREEN -->
+<div class="screen" id="welcome-screen">
+  <div class="top-bar-welcome">
+    <div class="pill-badge" id="welcome-coin-pill" title="Coins">
+      <span class="svg-box" id="icon-welcome-coin"></span>
+      <span id="welcome-coins">100</span>
+    </div>
+    <button class="pill-badge" id="btn-lang-toggle" title="Language">RU ⇄ EN</button>
+  </div>
+
+  <div class="logo-container">
+    <div class="logo-title">
+      Конфеты
+      <span>Три в ряд</span>
+    </div>
+    <div class="infinity-badge">
+      <span class="svg-box" id="icon-infinity"></span>
+      <span data-i18n="infiniteMode">Infinite Levels</span>
+    </div>
+  </div>
+
+  <div class="welcome-card">
+    <div class="stats-grid">
+      <div class="stat-box">
+        <span class="stat-label" data-i18n="statLevel">Level</span>
+        <span class="stat-value" id="welcome-level">1</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label" data-i18n="statStars">Stars</span>
+        <span class="stat-value">
+          <span id="welcome-stars">0</span>
+          <span class="svg-box" id="icon-stat-star"></span>
+        </span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label" data-i18n="statBest">Best</span>
+        <span class="stat-value" id="welcome-best">0</span>
+      </div>
+    </div>
+    <div class="next-mission-preview" id="welcome-mission-text"></div>
+  </div>
+
+  <div class="welcome-buttons">
+    <button class="btn-glossy btn-green" id="btn-play">
+      <span class="svg-box" id="icon-play"></span>
+      <span id="btn-play-text">PLAY</span>
+    </button>
+    <div class="welcome-sub-buttons">
+      <button class="btn-glossy btn-gold" id="btn-open-daily">
+        <span class="svg-box" id="icon-gift"></span>
+        <span data-i18n="dailyBtn">Bonuses</span>
+      </button>
+      <button class="btn-glossy btn-blue" id="btn-open-help">
+        <span class="svg-box" id="icon-help"></span>
+        <span data-i18n="rulesBtn">Rules</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- GAME SCREEN -->
+<div class="screen hidden" id="game-screen">
+  <div class="hud-panel">
+    <div class="hud-top-row">
+      <div class="level-pill" id="hud-level">LVL 1</div>
+      <div class="moves-counter-box" id="moves-box">
+        <div class="moves-label" data-i18n="movesLabel">Moves</div>
+        <div class="moves-value" id="hud-moves">25</div>
+      </div>
+      <div class="hud-controls">
+        <div class="coin-hud-pill">
+          <span class="svg-box" id="icon-hud-coin"></span>
+          <span id="hud-coins">100</span>
+        </div>
+        <button class="icon-btn" id="btn-sound" title="Sound"></button>
+        <button class="icon-btn" id="btn-game-help" title="Rules"></button>
+        <button class="icon-btn" id="btn-home" title="Menu"></button>
+      </div>
+    </div>
+
+    <div class="hud-bottom-row">
+      <div class="targets-container" id="hud-targets"></div>
+
+      <div class="score-progress-wrap">
+        <div class="score-numbers">
+          <span id="hud-score">0</span>
+          <span id="hud-target-score">1500</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="hud-progress"></div>
+          <div class="star-marker" id="star-1" style="left: 62.5%;"></div>
+          <div class="star-marker" id="star-2" style="left: 81.25%;"></div>
+          <div class="star-marker" id="star-3" style="left: 97%;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="board-wrapper" id="board-frame">
+    <div class="hammer-floating-tip" data-i18n="tapCandyHammer">Tap any candy to smash!</div>
+    <div id="board"></div>
+  </div>
+
+  <!-- REDESIGNED SYMMETRICAL 3D BOOSTERS DOCK -->
+  <div class="boosters-dock">
+    <button class="booster-card" id="booster-hammer">
+      <div class="booster-icon-wrap" id="icon-booster-hammer"></div>
+      <span class="booster-title" data-i18n="boosterHammer">Hammer</span>
+      <div class="booster-price-tag"><span class="coin-mini"></span><span>40</span></div>
+    </button>
+
+    <button class="booster-card" id="booster-bomb">
+      <div class="booster-icon-wrap" id="icon-booster-bomb"></div>
+      <span class="booster-title" data-i18n="boosterBomb">Bomb</span>
+      <div class="booster-price-tag"><span class="coin-mini"></span><span>60</span></div>
+    </button>
+
+    <button class="booster-card" id="booster-shuffle">
+      <div class="booster-icon-wrap" id="icon-booster-shuffle"></div>
+      <span class="booster-title" data-i18n="boosterShuffle">Shuffle</span>
+      <div class="booster-price-tag"><span class="coin-mini"></span><span>25</span></div>
+    </button>
+
+    <button class="booster-card" id="booster-moves">
+      <div class="booster-icon-wrap" id="icon-booster-moves"></div>
+      <span class="booster-title" data-i18n="boosterMoves">+5 Moves</span>
+      <div class="booster-price-tag"><span class="coin-mini"></span><span>50</span></div>
+    </button>
+  </div>
+</div>
+
+<!-- ULTRA-DOPAMINE WIN MODAL -->
+<div class="modal-overlay" id="win-modal">
+  <svg class="win-sunburst" viewBox="0 0 200 200">
+    <g fill="rgba(255, 230, 120, 0.25)">
+      <polygon points="100,100 90,0 110,0"/>
+      <polygon points="100,100 135,5 152,15"/>
+      <polygon points="100,100 175,30 188,48"/>
+      <polygon points="100,100 198,75 200,95"/>
+      <polygon points="100,100 198,125 190,145"/>
+      <polygon points="100,100 175,170 158,185"/>
+      <polygon points="100,100 130,198 110,200"/>
+      <polygon points="100,100 85,200 65,195"/>
+      <polygon points="100,100 38,182 22,168"/>
+      <polygon points="100,100 8,140 2,120"/>
+      <polygon points="100,100 0,90 5,70"/>
+      <polygon points="100,100 20,38 35,22"/>
+      <polygon points="100,100 58,8 76,2"/>
+    </g>
+  </svg>
+
+  <div class="modal-card win-card" id="win-card-box">
+    <div class="win-bank-pill" id="win-bank-pill">
+      <span class="svg-box" id="icon-win-bank-coin"></span>
+      <span id="win-bank-coins">100</span>
+    </div>
+
+    <div class="win-praise-chip" id="win-praise-chip">DIVINE!</div>
+    <div class="modal-title" id="win-title" data-i18n="winTitle">Sweet!</div>
+    <div class="modal-subtitle" id="win-subtitle">Level 1 Completed!</div>
+
+    <!-- Arched 3-Star Pedestal -->
+    <div class="modal-stars">
+      <div class="star-pedestal-slot" id="pedestal-1">
+        <div class="star-pedestal-bg" id="pedestal-bg-1"></div>
+        <div class="modal-star" id="win-star-1"></div>
+      </div>
+      <div class="star-pedestal-slot slot-center" id="pedestal-2">
+        <div class="star-pedestal-bg" id="pedestal-bg-2"></div>
+        <div class="modal-star" id="win-star-2"></div>
+      </div>
+      <div class="star-pedestal-slot" id="pedestal-3">
+        <div class="star-pedestal-bg" id="pedestal-bg-3"></div>
+        <div class="modal-star" id="win-star-3"></div>
+      </div>
+    </div>
+
+    <div class="modal-score-box">
+      <div class="new-record-badge" id="win-record-badge" data-i18n="newRecord">NEW RECORD!</div>
+      <div class="stat-label" data-i18n="finalScore">Final Score</div>
+      <div class="modal-score-val" id="win-score">0</div>
+      <div class="coin-reward-badge" id="win-coin-source">
+        +<span id="win-coins-earned">25</span>
+        <span class="svg-box" id="icon-win-coin"></span>
+      </div>
+    </div>
+
+    <!-- Free Dopamine Lucky Multiplier Bar -->
+    <div class="lucky-bonus-box" id="lucky-bonus-box">
+      <div class="lucky-bonus-title" data-i18n="luckyTitle">Stop the needle for FREE bonus coins!</div>
+      <div class="multiplier-bar-track">
+        <div class="mult-zone z-15">x1.5</div>
+        <div class="mult-zone z-20">x2</div>
+        <div class="mult-zone z-30">x3</div>
+        <div class="mult-zone z-20">x2</div>
+        <div class="mult-zone z-15">x1.5</div>
+        <div class="multiplier-needle" id="multiplier-needle"></div>
+      </div>
+      <button class="btn-glossy btn-gold" id="btn-lucky-stop" style="width:100%; padding:9px 14px; font-size:0.95rem;">
+        <span class="svg-box" id="icon-lucky-coin"></span>
+        <span id="btn-lucky-text" data-i18n="claimBonusBtn">MULTIPLY COINS!</span>
+      </button>
+    </div>
+
+    <p id="win-quiz-hint"></p>
+    <button type="button" class="btn-glossy btn-green" id="btn-next-level" aria-describedby="win-quiz-hint" style="width:100%;">
+      <span data-i18n="nextLevelBtn">Пройти квиз</span>
+    </button>
+  </div>
+</div>
+
+<!-- LOSE MODAL -->
+<div class="modal-overlay" id="lose-modal">
+  <div class="modal-card">
+    <div class="modal-title" data-i18n="loseTitle">Out of Moves!</div>
+    <div class="modal-subtitle" id="lose-subtitle" data-i18n="loseSubtitle">So close to the goal!</div>
+    <div style="width:68px; height:68px; margin: 10px auto;" id="icon-lose-heart"></div>
+    <div class="modal-score-box">
+      <div class="stat-label" data-i18n="yourScore">Your Score</div>
+      <div class="modal-score-val" id="lose-score">0</div>
+    </div>
+    <div class="lose-actions">
+      <button class="btn-glossy btn-gold" id="btn-extra-moves" style="width:100%; font-size:1.02rem;">
+        <span class="svg-box" id="icon-extra-moves-coin"></span>
+        <span data-i18n="continueMovesBtn">+5 Moves (50)</span>
+      </button>
+      <button class="btn-glossy" id="btn-retry-level" style="width:100%;">
+        <span data-i18n="retryBtn">Try Again</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- DAILY REWARD MODAL -->
+<div class="modal-overlay" id="daily-modal">
+  <div class="modal-card">
+    <div class="modal-title" data-i18n="dailyTitle">Daily Bonus</div>
+    <div class="modal-subtitle" data-i18n="dailySubtitle">Log in every day for free coins!</div>
+    <div class="daily-grid" id="daily-grid"></div>
+    <button class="btn-glossy btn-green" id="btn-claim-daily" style="width:100%;">
+      <span data-i18n="claimBtn">Claim</span>
+    </button>
+  </div>
+</div>
+
+<!-- HELP MODAL -->
+<div class="modal-overlay" id="help-modal">
+  <div class="modal-card">
+    <div class="modal-title" data-i18n="helpTitle">How to Play</div>
+    <div class="modal-subtitle" data-i18n="helpSubtitle">Swipe candies to match 3 or more!</div>
+    <div class="help-list" id="help-list"></div>
+    <button class="btn-glossy btn-green" id="btn-close-help" style="width:100%;">
+      <span data-i18n="gotItBtn">Got It!</span>
+    </button>
+  </div>
+</div>
+
+<script src="level-quiz.js"></script>
+<script>
+/* =========================================================
+   ALL-SVG UI ICONS & CANDY GRAPHICS (STRICT 100% FIT)
+   ========================================================= */
+const SVGS = {
+  star: `<svg viewBox="0 0 64 64" width="100%" height="100%"><path d="M32 4 L40.5 21.5 L60 24.2 L45.8 37.8 L49.2 57.2 L32 48 L14.8 57.2 L18.2 37.8 L4 24.2 L23.5 21.5 Z" fill="#ffd000" style="fill:url(#g-gold)" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M32 10 L37 22 L24 22 Z" fill="rgba(255,255,255,0.55)"/></svg>`,
+  starEpic: `<svg viewBox="0 0 80 80" width="100%" height="100%">
+    <polygon points="40,4 50.8,26.2 75.2,29.6 57.5,46.8 61.8,71.2 40,59.5 18.2,71.2 22.5,46.8 4.8,29.6 29.2,26.2" fill="#9c4100" transform="translate(0, 4)"/>
+    <polygon points="40,4 50.8,26.2 75.2,29.6 57.5,46.8 61.8,71.2 40,59.5 18.2,71.2 22.5,46.8 4.8,29.6 29.2,26.2" fill="#ffd000" style="fill:url(#g-gold)" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/>
+    <polygon points="40,11 47,26 30,26" fill="rgba(255,255,255,0.75)"/>
+    <circle cx="26" cy="36" r="3" fill="rgba(255,255,255,0.65)"/>
+  </svg>`,
+  starSlotBg: `<svg viewBox="0 0 80 80" width="100%" height="100%">
+    <polygon points="40,4 50.8,26.2 75.2,29.6 57.5,46.8 61.8,71.2 40,59.5 18.2,71.2 22.5,46.8 4.8,29.6 29.2,26.2" fill="rgba(25,0,50,0.65)" stroke="rgba(255,255,255,0.45)" stroke-width="3" stroke-linejoin="round"/>
+  </svg>`,
+  sparkle: `<svg viewBox="0 0 32 32" width="100%" height="100%"><path d="M16 0 L19.5 12.5 L32 16 L19.5 19.5 L16 32 L12.5 19.5 L0 16 L12.5 12.5 Z" fill="#fff9a6" stroke="#ffd000" stroke-width="1.5"/></svg>`,
+  trophy: `<svg viewBox="0 0 64 64" width="100%" height="100%"><path d="M16 10 H48 V26 C48 36 40 44 32 44 C24 44 16 36 16 26 Z" fill="#ffd000" style="fill:url(#g-gold)" stroke="#fff" stroke-width="3"/><path d="M16 14 H8 V22 C8 28 12 32 16 32" fill="none" stroke="#ffd000" stroke-width="4"/><path d="M48 14 H56 V22 C56 28 52 32 48 32" fill="none" stroke="#ffd000" stroke-width="4"/><rect x="27" y="44" width="10" height="10" fill="#df7a00"/><rect x="18" y="54" width="28" height="6" rx="3" fill="#ffd000" stroke="#fff" stroke-width="2"/></svg>`,
+  coin: `<svg viewBox="0 0 64 64" width="100%" height="100%"><circle cx="32" cy="32" r="27" fill="#ffd000" style="fill:url(#g-gold)" stroke="#fff" stroke-width="3"/><circle cx="32" cy="32" r="20" fill="none" stroke="#b35900" stroke-width="2" stroke-dasharray="4 3"/><path d="M32 17 L36 27 L47 28 L39 35 L41 46 L32 40 L23 46 L25 35 L17 28 L28 27 Z" fill="#fff59d"/></svg>`,
+  gift: `<svg viewBox="0 0 64 64" width="100%" height="100%"><rect x="10" y="26" width="44" height="30" rx="5" fill="#ff2a7a" stroke="#fff" stroke-width="3"/><rect x="7" y="18" width="50" height="11" rx="4" fill="#ff5e9c" stroke="#fff" stroke-width="3"/><rect x="28" y="18" width="8" height="38" fill="#ffd000"/><rect x="10" y="37" width="44" height="7" fill="#ffd000"/><path d="M32 18 C22 6 14 14 22 18 C26 20 32 18 32 18 Z" fill="#ffd000" stroke="#fff" stroke-width="2"/><path d="M32 18 C42 6 50 14 42 18 C38 20 32 18 32 18 Z" fill="#ffd000" stroke="#fff" stroke-width="2"/></svg>`,
+  infinity: `<svg viewBox="0 0 64 36" width="100%" height="100%"><path d="M18 8 C9 8 4 14 4 18 C4 22 9 28 18 28 C25 28 29 22 32 18 C35 14 39 8 46 8 C55 8 60 14 60 18 C60 22 55 28 46 28 C39 28 35 22 32 18 C29 14 25 8 18 8 Z" fill="none" stroke="#ffd000" stroke-width="6" stroke-linecap="round"/></svg>`,
+  check: `<svg viewBox="0 0 64 64" width="100%" height="100%"><circle cx="32" cy="32" r="26" fill="#2ed573" stroke="#fff" stroke-width="3"/><path d="M20 33 L28 42 L45 22" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  soundOn: `<svg viewBox="0 0 64 64" width="100%" height="100%"><path d="M12 24 H22 L36 12 V52 L22 40 H12 Z" fill="#fff"/><path d="M44 22 C49 27 49 37 44 42" fill="none" stroke="#ffd000" stroke-width="5" stroke-linecap="round"/><path d="M51 15 C59 24 59 40 51 49" fill="none" stroke="#ffd000" stroke-width="5" stroke-linecap="round"/></svg>`,
+  soundOff: `<svg viewBox="0 0 64 64" width="100%" height="100%"><path d="M12 24 H22 L36 12 V52 L22 40 H12 Z" fill="#aaa"/><path d="M43 23 L57 37 M57 23 L43 37" fill="none" stroke="#ff4757" stroke-width="5" stroke-linecap="round"/></svg>`,
+  home: `<svg viewBox="0 0 64 64" width="100%" height="100%"><path d="M8 30 L32 10 L56 30" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 28 V52 H48 V28" fill="#ff4b8b" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><rect x="27" y="36" width="10" height="16" rx="2" fill="#ffd000"/></svg>`,
+  help: `<svg viewBox="0 0 64 64" width="100%" height="100%"><circle cx="32" cy="32" r="26" fill="#1488ff" stroke="#fff" stroke-width="3.5"/><path d="M24 23 C24 17 40 17 40 25 C40 31 32 32 32 39" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/><circle cx="32" cy="48" r="3.5" fill="#ffd000"/></svg>`,
+  jelly: `<svg viewBox="0 0 64 64" width="100%" height="100%"><rect x="8" y="8" width="48" height="48" rx="12" fill="rgba(90, 225, 255, 0.78)" stroke="#fff" stroke-width="3.5"/><rect x="15" y="15" width="34" height="34" rx="8" fill="rgba(165, 95, 255, 0.55)"/><path d="M18 22 Q24 16 32 18" stroke="#fff" stroke-width="3.5" stroke-linecap="round" fill="none"/></svg>`,
+  brokenHeart: `<svg viewBox="0 0 64 64" width="100%" height="100%"><path d="M32 56 C12 42 6 27 6 18 C6 10 13 6 20 6 C25 6 29 9 32 14 C35 9 39 6 44 6 C51 6 58 10 58 18 C58 27 52 42 32 56 Z" fill="#ff1e56" stroke="#fff" stroke-width="3"/><path d="M32 14 L27 26 L36 33 L28 44 L32 55" fill="none" stroke="#320b54" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  hammer: `<svg viewBox="0 0 64 64" width="100%" height="100%">
+    <line x1="14" y1="52" x2="42" y2="24" stroke="#f3a653" stroke-width="8" stroke-linecap="round"/>
+    <line x1="14" y1="52" x2="42" y2="24" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity="0.25"/>
+    <g transform="rotate(45 41 18)">
+      <rect x="24" y="8" width="34" height="20" rx="7" fill="#ff1e6d" stroke="#fff" stroke-width="3.5"/>
+      <rect x="28" y="11" width="26" height="6" rx="3" fill="rgba(255,255,255,0.45)"/>
+      <circle cx="41" cy="18" r="4.5" fill="#ffd000"/>
+    </g>
+  </svg>`,
+  shuffle: `<svg viewBox="0 0 64 64" width="100%" height="100%"><path d="M10 20 H24 L42 44 H54" fill="none" stroke="#5dff7e" stroke-width="6" stroke-linecap="round"/><path d="M10 44 H24 L42 20 H54" fill="none" stroke="#5cc8ff" stroke-width="6" stroke-linecap="round"/><polyline points="46,12 55,20 46,28" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><polyline points="46,36 55,44 46,52" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  plusMoves: `<svg viewBox="0 0 64 64" width="100%" height="100%"><circle cx="32" cy="32" r="26" fill="#ff9900" style="fill:url(#g-gold)" stroke="#fff" stroke-width="3.5"/><path d="M32 17 V47 M17 32 H47" stroke="#5c1900" stroke-width="8" stroke-linecap="round"/><path d="M32 17 V47 M17 32 H47" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>`,
+  playArrow: `<svg viewBox="0 0 64 64" width="100%" height="100%"><polygon points="18,10 54,32 18,54" fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg>`
+};
+
+const CANDY_INNER = [
+  // 0: Red Heart Candy
+  `<path d="M50 86 C18 64 10 40 10 26 C10 14 20 8 31 8 C39 8 46 13 50 20 C54 13 61 8 69 8 C80 8 90 14 90 26 C90 40 82 64 50 86 Z" fill="rgba(0,0,0,0.28)" transform="translate(0, 4)"/>
+   <path d="M50 86 C18 64 10 40 10 26 C10 14 20 8 31 8 C39 8 46 13 50 20 C54 13 61 8 69 8 C80 8 90 14 90 26 C90 40 82 64 50 86 Z" fill="#ff1e42" style="fill:url(#g-red)" stroke="#fff" stroke-width="3.5"/>
+   <ellipse cx="32" cy="24" rx="10" ry="6" transform="rotate(-25 32 24)" fill="rgba(255,255,255,0.65)"/>`,
+  // 1: Orange Oval Lozenge
+  `<ellipse cx="50" cy="54" rx="40" ry="33" fill="rgba(0,0,0,0.28)"/>
+   <ellipse cx="50" cy="50" rx="40" ry="33" fill="#ff8800" style="fill:url(#g-org)" stroke="#fff" stroke-width="3.5"/>
+   <ellipse cx="35" cy="36" rx="14" ry="7" transform="rotate(-20 35 36)" fill="rgba(255,255,255,0.65)"/>`,
+  // 2: Yellow Lemon Drop
+  `<path d="M50 11 C74 11 89 35 89 58 C89 79 72 93 50 93 C28 93 11 79 11 58 C11 35 26 11 50 11 Z" fill="rgba(0,0,0,0.28)"/>
+   <path d="M50 7 C74 7 89 31 89 54 C89 75 72 89 50 89 C28 89 11 75 11 54 C11 31 26 7 50 7 Z" fill="#ffdd00" style="fill:url(#g-yel)" stroke="#fff" stroke-width="3.5"/>
+   <ellipse cx="36" cy="34" rx="9" ry="14" transform="rotate(-15 36 34)" fill="rgba(255,255,255,0.65)"/>`,
+  // 3: Green Rounded Pillow
+  `<rect x="14" y="18" width="72" height="72" rx="22" fill="rgba(0,0,0,0.28)"/>
+   <rect x="14" y="14" width="72" height="72" rx="22" fill="#1fd655" style="fill:url(#g-grn)" stroke="#fff" stroke-width="3.5"/>
+   <ellipse cx="34" cy="30" rx="12" ry="6" transform="rotate(-30 34 30)" fill="rgba(255,255,255,0.65)"/>`,
+  // 4: Blue Glossy Sphere
+  `<circle cx="50" cy="54" r="39" fill="rgba(0,0,0,0.28)"/>
+   <circle cx="50" cy="50" r="39" fill="#00a2ff" style="fill:url(#g-blu)" stroke="#fff" stroke-width="3.5"/>
+   <path d="M26 36 Q50 20 74 36" stroke="rgba(255,255,255,0.5)" stroke-width="5" fill="none" stroke-linecap="round"/>
+   <ellipse cx="34" cy="28" rx="10" ry="6" transform="rotate(-25 34 28)" fill="rgba(255,255,255,0.75)"/>`,
+  // 5: Purple Star Candy
+  `<polygon points="50,12 63,36 90,40 70,59 75,86 50,73 25,86 30,59 10,40 37,36" fill="rgba(0,0,0,0.28)" transform="translate(0, 4)"/>
+   <polygon points="50,12 63,36 90,40 70,59 75,86 50,73 25,86 30,59 10,40 37,36" fill="#b721ff" style="fill:url(#g-pur)" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/>
+   <ellipse cx="43" cy="36" rx="8" ry="5" transform="rotate(-20 43 36)" fill="rgba(255,255,255,0.65)"/>`
+];
+
+const H_BLASTER_BADGE = `
+  <circle cx="50" cy="50" r="22" fill="rgba(255,255,255,0.25)" stroke="#fff" stroke-width="2.5"/>
+  <polygon points="10,50 28,36 28,64" fill="#fff" stroke="#ff0066" stroke-width="2"/>
+  <polygon points="90,50 72,36 72,64" fill="#fff" stroke="#ff0066" stroke-width="2"/>
+  <rect x="26" y="45" width="48" height="10" rx="5" fill="#fff"/>
+`;
+
+const V_BLASTER_BADGE = `
+  <circle cx="50" cy="50" r="22" fill="rgba(255,255,255,0.25)" stroke="#fff" stroke-width="2.5"/>
+  <polygon points="50,10 36,28 64,28" fill="#fff" stroke="#ff0066" stroke-width="2"/>
+  <polygon points="50,90 36,72 64,72" fill="#fff" stroke="#ff0066" stroke-width="2"/>
+  <rect x="45" y="26" width="10" height="48" rx="5" fill="#fff"/>
+`;
+
+const BOMB_SVG = `<svg viewBox="0 0 100 100" width="100%" height="100%">
+  <circle cx="50" cy="54" r="41" fill="rgba(0,0,0,0.32)"/>
+  <circle cx="50" cy="50" r="41" fill="#3d2210" style="fill:url(#g-bomb)" stroke="#ffd700" stroke-width="4"/>
+  <circle cx="35" cy="32" r="6" fill="#ff2a7a"/>
+  <circle cx="65" cy="28" r="5.5" fill="#00e5ff"/>
+  <circle cx="28" cy="56" r="5.5" fill="#ffdd00"/>
+  <circle cx="52" cy="48" r="6.5" fill="#2ed573"/>
+  <circle cx="70" cy="56" r="6" fill="#ff8800"/>
+  <circle cx="44" cy="70" r="5.5" fill="#d96bff"/>
+  <circle cx="62" cy="72" r="5" fill="#ff2a7a"/>
+  <ellipse cx="36" cy="24" rx="12" ry="6" transform="rotate(-25 36 24)" fill="rgba(255,255,255,0.4)"/>
+</svg>`;
+
+function getCandySVG(type, special = null) {
+  if (special === 'bomb') return BOMB_SVG;
+  let inner = CANDY_INNER[type] || CANDY_INNER[0];
+  let badge = '';
+  if (special === 'h-stripe') badge = H_BLASTER_BADGE;
+  else if (special === 'v-stripe') badge = V_BLASTER_BADGE;
+  return `<svg viewBox="0 0 100 100" width="100%" height="100%">${inner}${badge}</svg>`;
+}
+
+const CANDY_COLORS = ['#ff1e42', '#ff8800', '#ffdd00', '#1fd655', '#00a2ff', '#b721ff'];
+
+/* =========================================================
+   LOCALIZATION (AUTO-DETECT PHONE LANGUAGE: RU / EN)
+   ========================================================= */
+const I18N = {
+  en: {
+    infiniteMode: 'Bewords',
+    statLevel: 'Level',
+    statStars: 'Stars',
+    statBest: 'Best',
+    playLevel: (lvl) => `PLAY LEVEL ${lvl}`,
+    dailyBtn: 'Bonuses',
+    rulesBtn: 'Rules',
+    movesLabel: 'Moves',
+    goalLabel: 'Goal:',
+    levelShort: (lvl) => `LVL ${lvl}`,
+    missionScore: (lvl, pts) => `Level ${lvl}: Score ${pts} points`,
+    missionOrder: (lvl) => `Level ${lvl}: Collect target candies`,
+    missionJelly: (lvl, cnt) => `Level ${lvl}: Clear ${cnt} Jelly tiles`,
+    boosterHammer: 'Hammer',
+    boosterBomb: 'Bomb',
+    boosterShuffle: 'Shuffle',
+    boosterMoves: '+5 Moves',
+    winTitle: 'Level Complete!',
+    winSubtitle: (lvl) => `Level ${lvl} Crushed!`,
+    winPraise1: 'GOOD JOB!',
+    winPraise2: 'SUPER SWEET!',
+    winPraise3: 'DIVINE! 3 STARS!',
+    newRecord: 'NEW RECORD!',
+    finalScore: 'Final Score',
+    luckyTitle: 'Stop needle for FREE bonus coins!',
+    claimBonusBtn: 'MULTIPLY COINS!',
+    bonusClaimed: (mult, extra) => `JACKPOT ${mult}! +${extra} COINS!`,
+    nextLevelBtn: 'Start quiz',
+    winQuizHint: (lvl) => `Practise 3 words to unlock Level ${lvl}.`,
+    loseTitle: 'Out of Moves!',
+    loseSubtitle: 'So close to completing the level!',
+    yourScore: 'Your Score',
+    continueMovesBtn: '+5 Moves (50 Coins)',
+    retryBtn: 'Try Again',
+    dailyTitle: 'Daily Bonus',
+    dailySubtitle: 'Play every day to earn free coins!',
+    dayLabel: (d) => `Day ${d}`,
+    claimBtn: 'Claim Reward',
+    alreadyClaimed: 'Come Back Tomorrow',
+    gotItBtn: 'Got It!',
+    helpTitle: 'How to Play',
+    helpSubtitle: 'Match candies, earn 3 stars & use boosters!',
+    sugarCrush: 'SUGAR CRUSH!',
+    noMovesShuffle: 'Shuffling!',
+    notEnoughCoins: 'Not enough coins!',
+    tapCandyHammer: 'Tap any candy to smash!',
+    praise: ['Sweet!', 'Tasty!', 'Delicious!', 'Divine!', 'Sugar Crush!'],
+    helpSteps: [
+      { title: 'Match 3 or More', desc: 'Swipe adjacent candies to form a row or column of 3+ matching candies.' },
+      { title: 'Line Blasters (Match 4)', desc: 'Match 4 candies to create a Line Blaster with arrows! It clears an entire row or column.' },
+      { title: 'Color Bomb (Match 5)', desc: 'Match 5 candies to spawn a Chocolate Color Bomb! Swap it with any candy to clear all of that color.' },
+      { title: 'Easy 3 Stars & Sugar Crush', desc: 'Every leftover move at the end of a level shoots a golden comet for +180 bonus points toward 3 Stars!' },
+      { title: 'Coins & Boosters', desc: 'Win levels and claim Daily Bonuses to get coins. Spend coins on Hammers, Bombs, Shuffles, or +5 Moves!' }
+    ]
+  },
+  ru: {
+    infiniteMode: 'Bewords',
+    statLevel: 'Уровень',
+    statStars: 'Звёзды',
+    statBest: 'Рекорд',
+    playLevel: (lvl) => `ИГРАТЬ: УР. ${lvl}`,
+    dailyBtn: 'Бонусы',
+    rulesBtn: 'Правила',
+    movesLabel: 'Ходы',
+    goalLabel: 'Цель:',
+    levelShort: (lvl) => `УР. ${lvl}`,
+    missionScore: (lvl, pts) => `Уровень ${lvl}: Наберите ${pts} очков`,
+    missionOrder: (lvl) => `Уровень ${lvl}: Соберите нужные конфеты`,
+    missionJelly: (lvl, cnt) => `Уровень ${lvl}: Очистите ${cnt} клеток желе`,
+    boosterHammer: 'Молоток',
+    boosterBomb: 'Бомба',
+    boosterShuffle: 'Микс',
+    boosterMoves: '+5 Ходов',
+    winTitle: 'Уровень пройден!',
+    winSubtitle: (lvl) => `Уровень ${lvl} блестяще завершён!`,
+    winPraise1: 'ХОРОШО!',
+    winPraise2: 'СУПЕР СЛАДКО!',
+    winPraise3: 'БОЖЕСТВЕННО! 3 ЗВЕЗДЫ!',
+    newRecord: 'НОВЫЙ РЕКОРД!',
+    finalScore: 'Итоговый счёт',
+    luckyTitle: 'Останови стрелку и умножь монеты!',
+    claimBonusBtn: 'УМНОЖИТЬ МОНЕТЫ!',
+    bonusClaimed: (mult, extra) => `ДЖЕКПОТ ${mult}! +${extra} МОНЕТ!`,
+    nextLevelBtn: 'Пройти квиз',
+    winQuizHint: (lvl) => `Закрепи 3 слова, чтобы открыть уровень ${lvl}.`,
+    loseTitle: 'Ходы кончились!',
+    loseSubtitle: 'Победа была так близко!',
+    yourScore: 'Ваш счёт',
+    continueMovesBtn: '+5 Ходов (50 монет)',
+    retryBtn: 'Ещё раз',
+    dailyTitle: 'Ежедневный бонус',
+    dailySubtitle: 'Заходите каждый день за бесплатными монетами!',
+    dayLabel: (d) => `День ${d}`,
+    claimBtn: 'Забрать награду',
+    alreadyClaimed: 'Приходите завтра',
+    gotItBtn: 'Понятно!',
+    helpTitle: 'Как играть',
+    helpSubtitle: 'Собирайте конфеты, получайте 3 звезды и бонусы!',
+    sugarCrush: 'САХАРНЫЙ ВЗРЫВ!',
+    noMovesShuffle: 'Перемешиваем!',
+    notEnoughCoins: 'Не хватает монет!',
+    tapCandyHammer: 'Нажмите на конфету для удара!',
+    praise: ['Сладко!', 'Вкусно!', 'Сочно!', 'Божественно!', 'Мега-комбо!'],
+    helpSteps: [
+      { title: 'Три в ряд', desc: 'Меняйте местами соседние конфеты, чтобы собрать линию из 3 или более одинаковых.' },
+      { title: 'Линейный бластер (4 в ряд)', desc: 'Соберите 4 конфеты, чтобы получить конфету со стрелками — она взрывает целый ряд или столбец!' },
+      { title: 'Цветная бомба (5 в ряд)', desc: 'Соберите 5 конфет для создания Шоколадной Бомбы! Соедините её с любой конфетой, чтобы убрать весь цвет с поля.' },
+      { title: 'Как получить 3 звезды', desc: 'Каждый оставшийся ход в конце уровня выпускает золотую комету и даёт +180 очков для лёгкого получения 3 звёзд!' },
+      { title: 'Монеты и усилители', desc: 'Получайте монеты за уровни и ежедневный вход. Тратьте их на Молоток, Бомбу, Перемешивание или +5 ходов!' }
+    ]
+  }
+};
+
+/* =========================================================
+   SAFE STORAGE & STATE
+   ========================================================= */
+const memoryStore = {};
+function safeGet(key, fallback) {
+  try {
+    const val = localStorage.getItem(key);
+    return val !== null ? val : (memoryStore[key] ?? fallback);
+  } catch (e) {
+    return memoryStore[key] ?? fallback;
+  }
+}
+function safeSet(key, val) {
+  memoryStore[key] = String(val);
+  try { localStorage.setItem(key, String(val)); } catch (e) {}
+}
+
+function detectLanguage() {
+  const saved = safeGet('cc_inf_lang', '');
+  if (saved === 'ru' || saved === 'en') return saved;
+  const nav = (navigator.language || navigator.userLanguage || 'en').toLowerCase();
+  return nav.startsWith('ru') ? 'ru' : 'en';
+}
+
+let currentLang = detectLanguage();
+function t(key, ...args) {
+  const dict = I18N[currentLang] || I18N.en;
+  const val = dict[key];
+  return typeof val === 'function' ? val(...args) : (val || key);
+}
+
+/* =========================================================
+   WEB AUDIO SYNTHESIZER
+   ========================================================= */
+class SoundFX {
+  constructor() {
+    this.ctx = null;
+    this.enabled = true;
+  }
+  init() {
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) this.ctx = new AudioCtx();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+  }
+  playTone(freq, type = 'sine', duration = 0.12, vol = 0.15, slideTo = null) {
+    if (!this.enabled) return;
+    try {
+      this.init();
+      if (!this.ctx) return;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, this.ctx.currentTime + duration);
+      gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start();
+      osc.stop(this.ctx.currentTime + duration);
+    } catch (e) {}
+  }
+  swap() { this.playTone(320, 'sine', 0.09, 0.12, 480); }
+  invalid() {
+    this.playTone(200, 'sawtooth', 0.12, 0.1, 140);
+    setTimeout(() => this.playTone(150, 'sawtooth', 0.15, 0.1, 110), 90);
+  }
+  match(combo = 1) {
+    const base = 380 + Math.min(combo * 65, 600);
+    this.playTone(base, 'triangle', 0.16, 0.18, base * 1.35);
+    setTimeout(() => this.playTone(base * 1.25, 'sine', 0.18, 0.15, base * 1.6), 55);
+  }
+  specialSpawn() {
+    [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.playTone(f, 'triangle', 0.16, 0.18), i * 45));
+  }
+  hammerHit() {
+    this.playTone(150, 'triangle', 0.22, 0.3, 45);
+    setTimeout(() => this.playTone(620, 'sawtooth', 0.18, 0.16, 180), 60);
+  }
+  laser() { this.playTone(920, 'sawtooth', 0.28, 0.16, 180); }
+  cometLaunch() { this.playTone(440, 'sine', 0.24, 0.14, 980); }
+  starSlam(starIndex) {
+    this.playTone(130, 'triangle', 0.22, 0.28, 55);
+    const baseNotes = [523.25, 659.25, 783.99];
+    const f = baseNotes[starIndex - 1] || 523.25;
+    this.playTone(f, 'triangle', 0.35, 0.24, f * 1.02);
+    setTimeout(() => this.playTone(f * 1.5, 'sine', 0.3, 0.18), 60);
+    if (starIndex === 3) {
+      [1046.5, 1318.5, 1567.98, 2093.0].forEach((sf, idx) => {
+        setTimeout(() => this.playTone(sf, 'sine', 0.28, 0.16), 110 + idx * 55);
+      });
+    }
+  }
+  scoreTick(progressRatio = 0.5) {
+    this.playTone(420 + Math.round(progressRatio * 500), 'sine', 0.04, 0.07);
+  }
+  coinHit(idx = 0) {
+    const f = 987.77 + (idx % 5) * 80;
+    this.playTone(f, 'sine', 0.09, 0.14, f * 1.35);
+  }
+  coin() {
+    this.playTone(987, 'sine', 0.09, 0.18);
+    setTimeout(() => this.playTone(1318, 'sine', 0.22, 0.18), 80);
+  }
+  win() {
+    [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.playTone(f, 'triangle', 0.24, 0.2), i * 85));
+  }
+  lose() {
+    [392, 349, 329, 261].forEach((f, i) => setTimeout(() => this.playTone(f, 'sawtooth', 0.25, 0.12), i * 130));
+  }
+}
+
+const sfx = new SoundFX();
+
+/* =========================================================
+   GAME STATE & LEVEL GENERATOR
+   ========================================================= */
+const GRID_SIZE = 8;
+const NUM_TYPES = 6;
+const DAILY_REWARDS = [50, 75, 100, 125, 150, 200, 300];
+
+const pendingVictoryKey = 'cc_inf_pending_victory';
+let currentLevel = parseInt(safeGet('cc_inf_level', '1'), 10) || 1;
+let pendingVictory = readPendingVictory();
+let bestScore = parseInt(safeGet('cc_inf_best', '0'), 10) || 0;
+let totalStars = parseInt(safeGet('cc_inf_stars', '0'), 10) || 0;
+let coins = parseInt(safeGet('cc_inf_coins', '100'), 10);
+if (isNaN(coins)) coins = 100;
+
+let board = [];
+let jellyGrid = [];
+let score = 0;
+let moves = 0;
+let combo = 0;
+let isLocked = false;
+let levelConfig = null;
+let selectedCandy = null;
+let hintTimer = null;
+let activeBooster = null;
+
+let winAnimTimeouts = [];
+let luckyNeedleRAF = null;
+let luckyNeedlePos = 50;
+let luckyNeedleDir = 1;
+let luckyBonusClaimed = false;
+function readPendingVictory() {
+  try {
+    const saved = JSON.parse(safeGet(pendingVictoryKey, 'null'));
+    return saved?.level === currentLevel ? saved : null;
+  } catch {
+    return null;
+  }
+}
+
+function savePendingVictory() {
+  safeSet(pendingVictoryKey, JSON.stringify(pendingVictory));
+  // Restore the saved totals as a snapshot so reopening cannot pay out twice.
+  coins = pendingVictory.balance;
+  addCoins(0);
+  bestScore = pendingVictory.bestScore;
+  totalStars = pendingVictory.totalStars;
+  safeSet('cc_inf_best', bestScore);
+  safeSet('cc_inf_stars', totalStars);
+}
+
+function generateLevelConfig(lvl) {
+  const modeCycle = lvl % 3;
+  const difficultyTier = Math.floor(Math.log2(lvl + 1) * 3.5);
+  const movesCount = 20 + (lvl % 4) * 2;
+  const starBaseScore = Math.round((750 + difficultyTier * 180 + (lvl % 5) * 90) / 50) * 50;
+
+  if (modeCycle === 1) {
+    return {
+      level: lvl,
+      mode: 'score',
+      moves: movesCount,
+      targetScore: starBaseScore,
+      star1: starBaseScore,
+      star2: Math.round(starBaseScore * 1.3),
+      star3: Math.round(starBaseScore * 1.6),
+      orders: {},
+      jellyCount: 0,
+      description: `<span class="svg-box">${SVGS.trophy}</span> <span>${t('missionScore', lvl, starBaseScore)}</span>`
+    };
+  } else if (modeCycle === 2) {
+    const typeA = (lvl * 2) % NUM_TYPES;
+    const typeB = (lvl * 2 + 3) % NUM_TYPES;
+    const countA = 10 + Math.min(difficultyTier * 2, 16);
+    const countB = lvl > 2 ? (8 + Math.min(difficultyTier * 2, 14)) : 0;
+    const orders = { [typeA]: countA };
+    if (countB > 0) orders[typeB] = countB;
+
+    return {
+      level: lvl,
+      mode: 'order',
+      moves: movesCount,
+      targetScore: starBaseScore,
+      star1: starBaseScore,
+      star2: Math.round(starBaseScore * 1.3),
+      star3: Math.round(starBaseScore * 1.6),
+      orders,
+      jellyCount: 0,
+      description: `<span class="svg-box">${getCandySVG(typeA)}</span> <span>${t('missionOrder', lvl)}</span>`
+    };
+  } else {
+    const patternType = (lvl / 3) % 3;
+    const jellyCoords = [];
+    for (let r = 0; r < GRID_SIZE; r++) {
+      for (let c = 0; c < GRID_SIZE; c++) {
+        if (patternType === 0 && r >= 2 && r <= 5 && c >= 2 && c <= 5) jellyCoords.push([r, c]);
+        else if (patternType === 1 && ((r + c) % 3 === 0) && r > 0 && r < 7 && c > 0 && c < 7) jellyCoords.push([r, c]);
+        else if (patternType === 2 && (r === c || r + c === GRID_SIZE - 1)) jellyCoords.push([r, c]);
+      }
+    }
+    return {
+      level: lvl,
+      mode: 'jelly',
+      moves: movesCount + 2,
+      targetScore: starBaseScore,
+      star1: starBaseScore,
+      star2: Math.round(starBaseScore * 1.3),
+      star3: Math.round(starBaseScore * 1.6),
+      orders: {},
+      jellyCoords,
+      jellyCount: jellyCoords.length,
+      description: `<span class="svg-box">${SVGS.jelly}</span> <span>${t('missionJelly', lvl, jellyCoords.length)}</span>`
+    };
+  }
+}
+
+/* =========================================================
+   DOM ELEMENTS & STATIC SVG INJECTION
+   ========================================================= */
+const welcomeScreen = document.getElementById('welcome-screen');
+const gameScreen = document.getElementById('game-screen');
+const boardEl = document.getElementById('board');
+const boardFrame = document.getElementById('board-frame');
+
+function injectStaticSVGs() {
+  document.getElementById('icon-welcome-coin').innerHTML = SVGS.coin;
+  document.getElementById('icon-hud-coin').innerHTML = SVGS.coin;
+  document.getElementById('icon-win-coin').innerHTML = SVGS.coin;
+  document.getElementById('icon-win-bank-coin').innerHTML = SVGS.coin;
+  document.getElementById('icon-lucky-coin').innerHTML = SVGS.coin;
+  document.getElementById('icon-extra-moves-coin').innerHTML = SVGS.coin;
+  document.getElementById('icon-infinity').innerHTML = SVGS.infinity;
+  document.getElementById('icon-stat-star').innerHTML = SVGS.star;
+  document.getElementById('icon-play').innerHTML = SVGS.playArrow;
+  document.getElementById('icon-gift').innerHTML = SVGS.gift;
+  document.getElementById('icon-help').innerHTML = SVGS.help;
+
+  document.getElementById('btn-sound').innerHTML = sfx.enabled ? SVGS.soundOn : SVGS.soundOff;
+  document.getElementById('btn-game-help').innerHTML = SVGS.help;
+  document.getElementById('btn-home').innerHTML = SVGS.home;
+
+  document.getElementById('star-1').innerHTML = SVGS.star;
+  document.getElementById('star-2').innerHTML = SVGS.star;
+  document.getElementById('star-3').innerHTML = SVGS.star;
+
+  document.getElementById('pedestal-bg-1').innerHTML = SVGS.starSlotBg;
+  document.getElementById('pedestal-bg-2').innerHTML = SVGS.starSlotBg;
+  document.getElementById('pedestal-bg-3').innerHTML = SVGS.starSlotBg;
+
+  document.getElementById('win-star-1').innerHTML = SVGS.starEpic;
+  document.getElementById('win-star-2').innerHTML = SVGS.starEpic;
+  document.getElementById('win-star-3').innerHTML = SVGS.starEpic;
+
+  document.getElementById('icon-lose-heart').innerHTML = SVGS.brokenHeart;
+
+  document.getElementById('icon-booster-hammer').innerHTML = SVGS.hammer;
+  document.getElementById('icon-booster-bomb').innerHTML = BOMB_SVG;
+  document.getElementById('icon-booster-shuffle').innerHTML = SVGS.shuffle;
+  document.getElementById('icon-booster-moves').innerHTML = SVGS.plusMoves;
+
+  document.querySelectorAll('.coin-mini').forEach(el => {
+    el.innerHTML = SVGS.coin;
+  });
+}
+
+function applyLanguage() {
+  document.documentElement.lang = currentLang;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    el.textContent = t(key);
+  });
+  document.getElementById('btn-lang-toggle').textContent = currentLang === 'ru' ? 'RU ⇄ EN' : 'EN ⇄ RU';
+  renderHelpSteps();
+  updateWelcomeUI();
+  if (!gameScreen.classList.contains('hidden') && levelConfig) {
+    document.getElementById('hud-level').textContent = t('levelShort', levelConfig.level);
+    renderTargetsHUD();
+  }
+}
+
+function renderHelpSteps() {
+  const listEl = document.getElementById('help-list');
+  const steps = t('helpSteps');
+  const stepIcons = [getCandySVG(0), getCandySVG(4, 'h-stripe'), BOMB_SVG, SVGS.starEpic, SVGS.coin];
+  listEl.innerHTML = steps.map((st, i) => `
+    <div class="help-item">
+      <div class="help-icon">${stepIcons[i]}</div>
+      <div class="help-text">
+        <strong>${st.title}</strong>
+        ${st.desc}
+      </div>
+    </div>
+  `).join('');
+}
+
+function createBackgroundBubbles() {
+  const bg = document.getElementById('bg-decor');
+  for (let i = 0; i < 14; i++) {
+    const b = document.createElement('div');
+    b.className = 'floating-bubble';
+    const size = 20 + Math.random() * 55;
+    b.style.width = `${size}px`;
+    b.style.height = `${size}px`;
+    b.style.left = `${Math.random() * 100}%`;
+    b.style.animationDuration = `${9 + Math.random() * 12}s`;
+    b.style.animationDelay = `${-Math.random() * 15}s`;
+    bg.appendChild(b);
+  }
+}
+
+function addCoins(amount) {
+  coins = Math.max(0, coins + amount);
+  safeSet('cc_inf_coins', coins);
+  document.getElementById('welcome-coins').textContent = coins;
+  document.getElementById('hud-coins').textContent = coins;
+}
+
+function updateWelcomeUI() {
+  document.getElementById('welcome-level').textContent = currentLevel;
+  document.getElementById('welcome-stars').textContent = totalStars;
+  document.getElementById('welcome-best').textContent = bestScore;
+  document.getElementById('welcome-coins').textContent = coins;
+  document.getElementById('hud-coins').textContent = coins;
+  document.getElementById('btn-play-text').textContent = t('playLevel', currentLevel);
+
+  const previewCfg = generateLevelConfig(currentLevel);
+  document.getElementById('welcome-mission-text').innerHTML = previewCfg.description;
+}
+
+/* =========================================================
+   DAILY BONUS SYSTEM
+   ========================================================= */
+function getTodayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+}
+function getYesterdayKey() {
+  const d = new Date(Date.now() - 86400000);
+  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+}
+function canClaimDaily() {
+  return safeGet('cc_inf_daily_date', '') !== getTodayKey();
+}
+function getCurrentStreak() {
+  const lastDate = safeGet('cc_inf_daily_date', '');
+  let streak = parseInt(safeGet('cc_inf_daily_streak', '0'), 10) || 0;
+  if (lastDate === getTodayKey()) return streak;
+  if (lastDate !== getYesterdayKey() && lastDate !== '') streak = 0;
+  return streak;
+}
+
+function renderDailyModal() {
+  const grid = document.getElementById('daily-grid');
+  const claimable = canClaimDaily();
+  const streak = getCurrentStreak();
+  const activeDayIndex = claimable ? (streak % 7) : ((streak - 1 + 7) % 7);
+
+  grid.innerHTML = DAILY_REWARDS.map((amt, idx) => {
+    const isClaimed = claimable ? (idx < activeDayIndex) : (idx <= activeDayIndex);
+    const isToday = claimable && (idx === activeDayIndex);
+    return `
+      <div class="daily-day-card ${idx === 6 ? 'day-7' : ''} ${isClaimed ? 'claimed' : ''} ${isToday ? 'today' : ''}">
+        <div class="daily-day-num">${t('dayLabel', idx + 1)}</div>
+        <div class="daily-day-icon">${isClaimed ? SVGS.check : SVGS.coin}</div>
+        <div class="daily-day-amount">+${amt}</div>
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('btn-claim-daily').textContent = claimable ? t('claimBtn') : t('alreadyClaimed');
+}
+
+function claimDailyReward() {
+  if (!canClaimDaily()) {
+    document.getElementById('daily-modal').classList.remove('active');
+    return;
+  }
+  const streak = getCurrentStreak();
+  const reward = DAILY_REWARDS[streak % 7];
+  addCoins(reward);
+  safeSet('cc_inf_daily_date', getTodayKey());
+  safeSet('cc_inf_daily_streak', streak + 1);
+  sfx.coin();
+  renderDailyModal();
+  setTimeout(() => document.getElementById('daily-modal').classList.remove('active'), 550);
+}
+
+/* =========================================================
+   LEVEL INIT & RENDERING
+   ========================================================= */
+function setHammerBoosterState(active) {
+  activeBooster = active ? 'hammer' : null;
+  boardFrame.classList.toggle('hammer-mode', active);
+  document.getElementById('booster-hammer').classList.toggle('active-booster', active);
+}
+
+function startLevel(lvl) {
+    if (window.parent !== window) window.parent.postMessage('bewords:game-started', location.origin === 'null' ? '*' : location.origin);
+  clearWinAnimations();
+  levelConfig = generateLevelConfig(lvl);
+  score = 0;
+  moves = levelConfig.moves;
+  combo = 0;
+  isLocked = false;
+  selectedCandy = null;
+  setHammerBoosterState(false);
+
+  document.getElementById('hud-level').textContent = t('levelShort', lvl);
+  document.getElementById('hud-coins').textContent = coins;
+  updateHUD();
+  renderTargetsHUD();
+
+  buildBoardDOM();
+  welcomeScreen.classList.add('hidden');
+  gameScreen.classList.remove('hidden');
+  resetHintTimer();
+}
+
+function renderTargetsHUD() {
+  const container = document.getElementById('hud-targets');
+  container.innerHTML = `<span class="target-title">${t('goalLabel')}</span>`;
+
+  if (levelConfig.mode === 'score') {
+    const item = document.createElement('div');
+    item.className = 'target-item' + (score >= levelConfig.targetScore ? ' completed' : '');
+    item.innerHTML = `<span class="svg-box">${SVGS.trophy}</span> <span>${levelConfig.targetScore}</span>`;
+    container.appendChild(item);
+  } else if (levelConfig.mode === 'order') {
+    for (const [typeStr, remaining] of Object.entries(levelConfig.orders)) {
+      const type = parseInt(typeStr, 10);
+      const item = document.createElement('div');
+      item.className = 'target-item' + (remaining <= 0 ? ' completed' : '');
+      item.innerHTML = `<span class="svg-box">${getCandySVG(type)}</span> <span>${remaining > 0 ? remaining : 'OK'}</span>`;
+      container.appendChild(item);
+    }
+  } else if (levelConfig.mode === 'jelly') {
+    const item = document.createElement('div');
+    item.className = 'target-item' + (levelConfig.jellyCount <= 0 ? ' completed' : '');
+    item.innerHTML = `<span class="svg-box">${SVGS.jelly}</span> <span>${levelConfig.jellyCount > 0 ? levelConfig.jellyCount : 'OK'}</span>`;
+    container.appendChild(item);
+  }
+}
+
+function updateHUD() {
+  const movesEl = document.getElementById('hud-moves');
+  movesEl.textContent = moves;
+  movesEl.classList.toggle('low-moves', moves <= 5);
+
+  document.getElementById('hud-score').textContent = score;
+  document.getElementById('hud-target-score').textContent = levelConfig.star1;
+
+  const pct = Math.min(100, (score / levelConfig.star3) * 100);
+  document.getElementById('hud-progress').style.width = `${pct}%`;
+
+  document.getElementById('star-1').classList.toggle('earned', score >= levelConfig.star1);
+  document.getElementById('star-2').classList.toggle('earned', score >= levelConfig.star2);
+  document.getElementById('star-3').classList.toggle('earned', score >= levelConfig.star3);
+}
+
+function buildBoardDOM() {
+  boardEl.innerHTML = '';
+  board = [];
+  jellyGrid = [];
+
+  for (let r = 0; r < GRID_SIZE; r++) {
+    jellyGrid[r] = [];
+    for (let c = 0; c < GRID_SIZE; c++) {
+      const cell = document.createElement('div');
+      cell.className = `grid-cell ${(r + c) % 2 === 0 ? 'even' : 'odd'}`;
+      cell.style.top = `${r * 12.5}%`;
+      cell.style.left = `${c * 12.5}%`;
+      cell.id = `cell-${r}-${c}`;
+
+      const hasJelly = levelConfig.mode === 'jelly' &&
+        levelConfig.jellyCoords.some(([jr, jc]) => jr === r && jc === c);
+      jellyGrid[r][c] = hasJelly;
+      if (hasJelly) cell.classList.add('jelly');
+
+      boardEl.appendChild(cell);
+    }
+  }
+
+  for (let r = 0; r < GRID_SIZE; r++) {
+    board[r] = [];
+    for (let c = 0; c < GRID_SIZE; c++) {
+      let type;
+      do {
+        type = Math.floor(Math.random() * NUM_TYPES);
+      } while (
+        (c >= 2 && board[r][c - 1].type === type && board[r][c - 2].type === type) ||
+        (r >= 2 && board[r - 1][c].type === type && board[r - 2][c].type === type)
+      );
+      board[r][c] = createCandyObj(r, c, type, null);
+    }
+  }
+
+  if (!findValidMove()) shuffleBoardInstant();
+}
+
+function createCandyObj(r, c, type, special = null, spawnRow = null) {
+  const el = document.createElement('div');
+  el.className = 'candy';
+  el.innerHTML = getCandySVG(type, special);
+
+  const initialRow = spawnRow !== null ? spawnRow : r;
+  el.style.top = `${initialRow * 12.5}%`;
+  el.style.left = `${c * 12.5}%`;
+
+  boardEl.appendChild(el);
+
+  const candy = { r, c, type, special, el };
+  attachCandyEvents(candy);
+
+  if (spawnRow !== null) {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        el.style.top = `${r * 12.5}%`;
+      });
+    });
+  }
+
+  return candy;
+}
+
+function updateCandyVisual(candy) {
+  candy.el.className = 'candy';
+  candy.el.innerHTML = getCandySVG(candy.type, candy.special);
+}
+
+function syncCandyPosition(candy) {
+  candy.el.style.top = `${candy.r * 12.5}%`;
+  candy.el.style.left = `${candy.c * 12.5}%`;
+}
+
+/* =========================================================
+   INPUT & DRAG / SWIPE / ANIMATED HAMMER BOOSTER
+   ========================================================= */
+let pointerStart = null;
+
+function attachCandyEvents(candy) {
+  candy.el.addEventListener('pointerdown', (e) => {
+    if (isLocked) return;
+    e.preventDefault();
+    sfx.init();
+    clearHint();
+
+    if (activeBooster === 'hammer') {
+      useHammerOnCandy(candy);
+      return;
+    }
+
+    pointerStart = { x: e.clientX, y: e.clientY, candy };
+
+    if (!selectedCandy) {
+      selectCandy(candy);
+    } else if (selectedCandy === candy) {
+      deselectCandy();
+    } else if (areAdjacent(selectedCandy, candy)) {
+      const first = selectedCandy;
+      deselectCandy();
+      attemptSwap(first, candy);
+      pointerStart = null;
+    } else {
+      deselectCandy();
+      selectCandy(candy);
+    }
+  });
+}
+
+window.addEventListener('pointermove', (e) => {
+  if (!pointerStart || isLocked) return;
+  const dx = e.clientX - pointerStart.x;
+  const dy = e.clientY - pointerStart.y;
+
+  if (Math.hypot(dx, dy) > 22) {
+    const src = pointerStart.candy;
+    pointerStart = null;
+    deselectCandy();
+
+    let tr = src.r;
+    let tc = src.c;
+    if (Math.abs(dx) > Math.abs(dy)) tc += dx > 0 ? 1 : -1;
+    else tr += dy > 0 ? 1 : -1;
+
+    if (tr >= 0 && tr < GRID_SIZE && tc >= 0 && tc < GRID_SIZE) {
+      attemptSwap(src, board[tr][tc]);
+    }
+  }
+});
+
+window.addEventListener('pointerup', () => { pointerStart = null; });
+
+function selectCandy(candy) {
+  selectedCandy = candy;
+  candy.el.classList.add('selected');
+}
+
+function deselectCandy() {
+  if (selectedCandy) {
+    selectedCandy.el.classList.remove('selected');
+    selectedCandy = null;
+  }
+}
+
+function areAdjacent(a, b) {
+  return Math.abs(a.r - b.r) + Math.abs(a.c - b.c) === 1;
+}
+
+/* Animated Hammer Smash with Visual Swing Over Target Tile */
+async function useHammerOnCandy(candy) {
+  setHammerBoosterState(false);
+  deselectCandy();
+  addCoins(-40);
+  isLocked = true;
+
+  // Spawn animated SVG Hammer swinging onto the candy tile
+  const hammerEl = document.createElement('div');
+  hammerEl.className = 'hammer-swing-fx';
+  hammerEl.innerHTML = SVGS.hammer;
+  hammerEl.style.left = `${(candy.c + 0.5) * 12.5}%`;
+  hammerEl.style.top = `${(candy.r + 0.5) * 12.5}%`;
+  boardEl.appendChild(hammerEl);
+
+  await wait(220);
+  sfx.hammerHit();
+
+  const toDestroy = new Set([candy]);
+  expandSpecialExplosions(toDestroy);
+  await destroyCandies(toDestroy, []);
+  setTimeout(() => hammerEl.remove(), 220);
+
+  await applyGravityAndRefill();
+  await resolveBoardCascades();
+  await checkGameEndState();
+
+  isLocked = false;
+  resetHintTimer();
+}
+
+/* =========================================================
+   SWAP & MATCH ENGINE
+   ========================================================= */
+async function attemptSwap(c1, c2) {
+  isLocked = true;
+  sfx.swap();
+
+  swapInGrid(c1, c2);
+  await wait(240);
+
+  const isBomb1 = c1.special === 'bomb';
+  const isBomb2 = c2.special === 'bomb';
+
+  if (isBomb1 || isBomb2) {
+    moves--;
+    combo = 1;
+    updateHUD();
+    await triggerColorBombCombo(c1, c2);
+    await resolveBoardCascades();
+    await checkGameEndState();
+    isLocked = false;
+    resetHintTimer();
+    return;
+  }
+
+  const isSpecialCombo = c1.special && c2.special;
+  const groups = findMatchGroups();
+
+  if (groups.length > 0 || isSpecialCombo) {
+    moves--;
+    combo = 0;
+    updateHUD();
+
+    if (isSpecialCombo && groups.length === 0) {
+      await triggerDoubleStripeCombo(c1, c2);
+    } else {
+      await processMatchGroups(groups, [c1, c2]);
+    }
+
+    await resolveBoardCascades();
+    await checkGameEndState();
+  } else {
+    sfx.invalid();
+    swapInGrid(c1, c2);
+    await wait(240);
+  }
+
+  isLocked = false;
+  resetHintTimer();
+}
+
+function swapInGrid(c1, c2) {
+  const r1 = c1.r, col1 = c1.c;
+  const r2 = c2.r, col2 = c2.c;
+  board[r1][col1] = c2;
+  board[r2][col2] = c1;
+  c1.r = r2; c1.c = col2;
+  c2.r = r1; c2.c = col1;
+  syncCandyPosition(c1);
+  syncCandyPosition(c2);
+}
+
+function findMatchGroups() {
+  const horiz = [];
+  const vert = [];
+
+  for (let r = 0; r < GRID_SIZE; r++) {
+    let c = 0;
+    while (c < GRID_SIZE) {
+      const candy = board[r][c];
+      if (!candy || candy.special === 'bomb') { c++; continue; }
+      let end = c + 1;
+      while (end < GRID_SIZE && board[r][end] && board[r][end].type === candy.type && board[r][end].special !== 'bomb') end++;
+      if (end - c >= 3) {
+        const cells = [];
+        for (let k = c; k < end; k++) cells.push(board[r][k]);
+        horiz.push({ cells, orientation: 'h', type: candy.type });
+      }
+      c = end;
+    }
+  }
+
+  for (let c = 0; c < GRID_SIZE; c++) {
+    let r = 0;
+    while (r < GRID_SIZE) {
+      const candy = board[r][c];
+      if (!candy || candy.special === 'bomb') { r++; continue; }
+      let end = r + 1;
+      while (end < GRID_SIZE && board[end][c] && board[end][c].type === candy.type && board[end][c].special !== 'bomb') end++;
+      if (end - r >= 3) {
+        const cells = [];
+        for (let k = r; k < end; k++) cells.push(board[k][c]);
+        vert.push({ cells, orientation: 'v', type: candy.type });
+      }
+      r = end;
+    }
+  }
+
+  const allLines = [...horiz, ...vert];
+  const visited = new Array(allLines.length).fill(false);
+  const mergedGroups = [];
+
+  for (let i = 0; i < allLines.length; i++) {
+    if (visited[i]) continue;
+    visited[i] = true;
+    const cluster = [allLines[i]];
+    let changed = true;
+
+    while (changed) {
+      changed = false;
+      for (let j = 0; j < allLines.length; j++) {
+        if (visited[j] || allLines[j].type !== allLines[i].type) continue;
+        const sharesCell = cluster.some(line => line.cells.some(cA => allLines[j].cells.includes(cA)));
+        if (sharesCell) {
+          visited[j] = true;
+          cluster.push(allLines[j]);
+          changed = true;
+        }
+      }
+    }
+
+    const uniqueCells = [...new Set(cluster.flatMap(l => l.cells))];
+    const maxLineLen = Math.max(...cluster.map(l => l.cells.length));
+    mergedGroups.push({
+      cells: uniqueCells,
+      maxLineLen,
+      orientation: cluster[0].orientation,
+      type: allLines[i].type
+    });
+  }
+
+  return mergedGroups;
+}
+
+async function resolveBoardCascades() {
+  while (true) {
+    const groups = findMatchGroups();
+    if (groups.length === 0) break;
+    await processMatchGroups(groups, []);
+  }
+
+  if (!findValidMove()) {
+    showPraise(t('noMovesShuffle'));
+    await wait(500);
+    shuffleBoardInstant();
+  }
+}
+
+async function processMatchGroups(groups, swappedCandies) {
+  combo++;
+  sfx.match(combo);
+
+  if (combo === 2) showPraise(t('praise')[0]);
+  else if (combo === 3) showPraise(t('praise')[1]);
+  else if (combo === 4) showPraise(t('praise')[2]);
+  else if (combo >= 5) showPraise(t('praise')[3]);
+
+  const toDestroy = new Set();
+  const specialSpawns = [];
+
+  for (const g of groups) {
+    const pivot = g.cells.find(c => swappedCandies.includes(c)) || g.cells[Math.floor(g.cells.length / 2)];
+    if (g.maxLineLen >= 5 || g.cells.length >= 5) {
+      specialSpawns.push({ r: pivot.r, c: pivot.c, type: pivot.type, special: 'bomb' });
+    } else if (g.maxLineLen === 4) {
+      const stripeType = g.orientation === 'h' ? 'v-stripe' : 'h-stripe';
+      specialSpawns.push({ r: pivot.r, c: pivot.c, type: pivot.type, special: stripeType });
+    }
+    g.cells.forEach(c => toDestroy.add(c));
+  }
+
+  expandSpecialExplosions(toDestroy);
+  await destroyCandies(toDestroy, specialSpawns);
+  await applyGravityAndRefill();
+}
+
+function expandSpecialExplosions(toDestroy) {
+  const queue = [...toDestroy];
+  const processedSpecial = new Set();
+
+  while (queue.length > 0) {
+    const candy = queue.shift();
+    if (!candy || !candy.special || processedSpecial.has(candy)) continue;
+    processedSpecial.add(candy);
+
+    if (candy.special === 'h-stripe') {
+      sfx.laser();
+      spawnLaserEffect(candy.r, candy.c, 'h');
+      for (let c = 0; c < GRID_SIZE; c++) {
+        const target = board[candy.r][c];
+        if (target && !toDestroy.has(target)) {
+          toDestroy.add(target);
+          queue.push(target);
+        }
+      }
+    } else if (candy.special === 'v-stripe') {
+      sfx.laser();
+      spawnLaserEffect(candy.r, candy.c, 'v');
+      for (let r = 0; r < GRID_SIZE; r++) {
+        const target = board[r][candy.c];
+        if (target && !toDestroy.has(target)) {
+          toDestroy.add(target);
+          queue.push(target);
+        }
+      }
+    } else if (candy.special === 'bomb') {
+      sfx.laser();
+      const randType = Math.floor(Math.random() * NUM_TYPES);
+      for (let r = 0; r < GRID_SIZE; r++) {
+        for (let c = 0; c < GRID_SIZE; c++) {
+          const target = board[r][c];
+          if (target && target.type === randType && !toDestroy.has(target)) {
+            toDestroy.add(target);
+            queue.push(target);
+          }
+        }
+      }
+    }
+  }
+}
+
+async function triggerColorBombCombo(c1, c2) {
+  sfx.laser();
+  const toDestroy = new Set([c1, c2]);
+
+  if (c1.special === 'bomb' && c2.special === 'bomb') {
+    showPraise(t('praise')[4]);
+    for (let r = 0; r < GRID_SIZE; r++) {
+      for (let c = 0; c < GRID_SIZE; c++) {
+        if (board[r][c]) toDestroy.add(board[r][c]);
+      }
+    }
+  } else {
+    const other = c1.special === 'bomb' ? c2 : c1;
+    const targetColor = other.type;
+    for (let r = 0; r < GRID_SIZE; r++) {
+      for (let c = 0; c < GRID_SIZE; c++) {
+        const cand = board[r][c];
+        if (cand && cand.type === targetColor) {
+          if (other.special === 'h-stripe' || other.special === 'v-stripe') {
+            cand.special = Math.random() < 0.5 ? 'h-stripe' : 'v-stripe';
+            updateCandyVisual(cand);
+          }
+          toDestroy.add(cand);
+        }
+      }
+    }
+  }
+
+  expandSpecialExplosions(toDestroy);
+  await destroyCandies(toDestroy, []);
+  await applyGravityAndRefill();
+}
+
+async function triggerDoubleStripeCombo(c1, c2) {
+  sfx.laser();
+  const toDestroy = new Set([c1, c2]);
+  spawnLaserEffect(c1.r, c1.c, 'h');
+  spawnLaserEffect(c1.r, c1.c, 'v');
+
+  for (let i = 0; i < GRID_SIZE; i++) {
+    if (board[c1.r][i]) toDestroy.add(board[c1.r][i]);
+    if (board[i][c1.c]) toDestroy.add(board[i][c1.c]);
+  }
+
+  expandSpecialExplosions(toDestroy);
+  await destroyCandies(toDestroy, []);
+  await applyGravityAndRefill();
+}
+
+async function destroyCandies(toDestroy, specialSpawns) {
+  const spawnMap = new Map();
+  for (const sp of specialSpawns) spawnMap.set(`${sp.r},${sp.c}`, sp);
+
+  const ptsPerCandy = 50 * Math.max(1, combo);
+  let centerR = 0, centerC = 0, count = 0;
+
+  for (const candy of toDestroy) {
+    const key = `${candy.r},${candy.c}`;
+    centerR += candy.r;
+    centerC += candy.c;
+    count++;
+
+    score += ptsPerCandy;
+    if (levelConfig.mode === 'order' && levelConfig.orders[candy.type] !== undefined) {
+      levelConfig.orders[candy.type] = Math.max(0, levelConfig.orders[candy.type] - 1);
+    }
+
+    if (jellyGrid[candy.r][candy.c]) {
+      jellyGrid[candy.r][candy.c] = false;
+      levelConfig.jellyCount = Math.max(0, levelConfig.jellyCount - 1);
+      score += 120;
+      const cellEl = document.getElementById(`cell-${candy.r}-${candy.c}`);
+      if (cellEl) cellEl.classList.remove('jelly');
+    }
+
+    spawnParticles(candy.r, candy.c, CANDY_COLORS[candy.type] || '#ffd700');
+
+    if (spawnMap.has(key)) {
+      const sp = spawnMap.get(key);
+      candy.special = sp.special;
+      candy.type = sp.type;
+      score += 150;
+      updateCandyVisual(candy);
+      sfx.specialSpawn();
+    } else {
+      candy.el.classList.add('matching');
+      board[candy.r][candy.c] = null;
+      setTimeout(() => candy.el.remove(), 190);
+    }
+  }
+
+  if (count > 0) spawnFloatingScore(centerR / count, centerC / count, `+${count * ptsPerCandy}`);
+
+  updateHUD();
+  renderTargetsHUD();
+  await wait(200);
+}
+
+async function applyGravityAndRefill() {
+  for (let c = 0; c < GRID_SIZE; c++) {
+    let emptyRow = GRID_SIZE - 1;
+    for (let r = GRID_SIZE - 1; r >= 0; r--) {
+      if (board[r][c] !== null) {
+        const candy = board[r][c];
+        if (r !== emptyRow) {
+          board[emptyRow][c] = candy;
+          board[r][c] = null;
+          candy.r = emptyRow;
+          syncCandyPosition(candy);
+        }
+        emptyRow--;
+      }
+    }
+
+    let spawnOffset = -1;
+    for (let r = emptyRow; r >= 0; r--) {
+      const type = Math.floor(Math.random() * NUM_TYPES);
+      board[r][c] = createCandyObj(r, c, type, null, spawnOffset);
+      spawnOffset--;
+    }
+  }
+
+  await wait(250);
+}
+
+/* =========================================================
+   VISUAL EFFECTS
+   ========================================================= */
+function spawnParticles(r, c, color) {
+  const xPct = (c + 0.5) * 12.5;
+  const yPct = (r + 0.5) * 12.5;
+
+  for (let i = 0; i < 6; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const size = 6 + Math.random() * 6;
+    p.style.width = `${size}px`;
+    p.style.height = `${size}px`;
+    p.style.left = `${xPct}%`;
+    p.style.top = `${yPct}%`;
+    p.style.background = color;
+    p.style.boxShadow = `0 0 8px ${color}`;
+
+    const angle = (Math.PI * 2 * i) / 6 + Math.random() * 0.5;
+    const dist = 24 + Math.random() * 34;
+    p.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+    p.style.setProperty('--dy', `${Math.sin(angle) * dist}px`);
+
+    boardEl.appendChild(p);
+    setTimeout(() => p.remove(), 600);
+  }
+}
+
+function spawnLaserEffect(r, c, dir) {
+  const beam = document.createElement('div');
+  beam.className = 'laser-beam';
+  if (dir === 'h') {
+    beam.style.left = '0';
+    beam.style.width = '100%';
+    beam.style.top = `${(r + 0.35) * 12.5}%`;
+    beam.style.height = '4%';
+  } else {
+    beam.style.top = '0';
+    beam.style.height = '100%';
+    beam.style.left = `${(c + 0.35) * 12.5}%`;
+    beam.style.width = '4%';
+  }
+  boardEl.appendChild(beam);
+  setTimeout(() => beam.remove(), 380);
+}
+
+function spawnFloatingScore(r, c, text) {
+  const el = document.createElement('div');
+  el.className = 'floating-score';
+  el.textContent = text;
+  el.style.left = `${(c + 0.5) * 12.5}%`;
+  el.style.top = `${(r + 0.4) * 12.5}%`;
+  boardEl.appendChild(el);
+  setTimeout(() => el.remove(), 850);
+}
+
+function showPraise(text) {
+  const banner = document.createElement('div');
+  banner.className = 'praise-banner';
+  banner.textContent = text;
+  document.body.appendChild(banner);
+  setTimeout(() => banner.remove(), 1100);
+}
+
+/* =========================================================
+   HINT & SHUFFLE SYSTEM
+   ========================================================= */
+function findValidMove() {
+  for (let r = 0; r < GRID_SIZE; r++) {
+    for (let c = 0; c < GRID_SIZE; c++) {
+      const cand = board[r][c];
+      if (!cand) continue;
+      if (cand.special === 'bomb') {
+        if (c + 1 < GRID_SIZE) return [cand, board[r][c + 1]];
+        if (r + 1 < GRID_SIZE) return [cand, board[r + 1][c]];
+      }
+      if (c + 1 < GRID_SIZE && checkSwapCreatesMatch(cand, board[r][c + 1])) return [cand, board[r][c + 1]];
+      if (r + 1 < GRID_SIZE && checkSwapCreatesMatch(cand, board[r + 1][c])) return [cand, board[r + 1][c]];
+    }
+  }
+  return null;
+}
+
+function checkSwapCreatesMatch(c1, c2) {
+  if (!c1 || !c2) return false;
+  if (c1.special === 'bomb' || c2.special === 'bomb' || (c1.special && c2.special)) return true;
+
+  const r1 = c1.r, col1 = c1.c, r2 = c2.r, col2 = c2.c;
+  board[r1][col1] = c2;
+  board[r2][col2] = c1;
+  const hasMatch = hasLineAt(r1, col1) || hasLineAt(r2, col2);
+  board[r1][col1] = c1;
+  board[r2][col2] = c2;
+  return hasMatch;
+}
+
+function hasLineAt(r, c) {
+  const type = board[r][c].type;
+  let h = 1;
+  for (let i = c - 1; i >= 0 && board[r][i]?.type === type && board[r][i]?.special !== 'bomb'; i--) h++;
+  for (let i = c + 1; i < GRID_SIZE && board[r][i]?.type === type && board[r][i]?.special !== 'bomb'; i++) h++;
+  if (h >= 3) return true;
+
+  let v = 1;
+  for (let i = r - 1; i >= 0 && board[i][c]?.type === type && board[i][c]?.special !== 'bomb'; i--) v++;
+  for (let i = r + 1; i < GRID_SIZE && board[i][c]?.type === type && board[i][c]?.special !== 'bomb'; i++) v++;
+  return v >= 3;
+}
+
+function shuffleBoardInstant() {
+  for (let attempt = 0; attempt < 25; attempt++) {
+    for (let r = 0; r < GRID_SIZE; r++) {
+      for (let c = 0; c < GRID_SIZE; c++) {
+        board[r][c].type = Math.floor(Math.random() * NUM_TYPES);
+        updateCandyVisual(board[r][c]);
+      }
+    }
+    if (findMatchGroups().length === 0 && findValidMove()) break;
+  }
+}
+
+function resetHintTimer() {
+  clearHint();
+  hintTimer = setTimeout(() => {
+    if (isLocked) return;
+    const move = findValidMove();
+    if (move) {
+      move[0].el.classList.add('hint-glow');
+      move[1].el.classList.add('hint-glow');
+    }
+  }, 4500);
+}
+
+function clearHint() {
+  if (hintTimer) clearTimeout(hintTimer);
+  document.querySelectorAll('.candy.hint-glow').forEach(el => el.classList.remove('hint-glow'));
+}
+
+/* =========================================================
+   WIN / LOSE CHECK & SUGAR CRUSH COMET FINALE
+   ========================================================= */
+function isMissionComplete() {
+  if (levelConfig.mode === 'score') return score >= levelConfig.targetScore;
+  if (levelConfig.mode === 'order') return Object.values(levelConfig.orders).every(v => v <= 0);
+  if (levelConfig.mode === 'jelly') return levelConfig.jellyCount <= 0;
+  return false;
+}
+
+async function shootSugarCrushComet(targetR, targetC) {
+  const movesBox = document.getElementById('moves-box');
+  movesBox.classList.remove('pulse-shoot');
+  void movesBox.offsetWidth;
+  movesBox.classList.add('pulse-shoot');
+
+  const startRect = movesBox.getBoundingClientRect();
+  const boardRect = boardEl.getBoundingClientRect();
+
+  const startX = startRect.left + startRect.width / 2;
+  const startY = startRect.top + startRect.height / 2;
+  const endX = boardRect.left + (targetC + 0.5) * (boardRect.width / GRID_SIZE);
+  const endY = boardRect.top + (targetR + 0.5) * (boardRect.height / GRID_SIZE);
+
+  const comet = document.createElement('div');
+  comet.className = 'sugar-comet';
+  comet.innerHTML = SVGS.starEpic;
+  comet.style.left = `${startX - 14}px`;
+  comet.style.top = `${startY - 14}px`;
+  document.body.appendChild(comet);
+
+  sfx.cometLaunch();
+
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      comet.style.transform = `translate(${endX - startX}px, ${endY - startY}px) scale(1.3) rotate(360deg)`;
+    });
+  });
+
+  await wait(280);
+  comet.remove();
+}
+
+async function checkGameEndState() {
+  if (pendingVictory) return;
+  if (isMissionComplete()) {
+    isLocked = true;
+    clearHint();
+    setHammerBoosterState(false);
+
+    const finalScore = score + Math.max(0, moves) * 180;
+    const starsEarned = finalScore >= levelConfig.star3 ? 3 : (finalScore >= levelConfig.star2 ? 2 : 1);
+    const coinsReward = starsEarned === 3 ? 50 : (starsEarned === 2 ? 30 : 15);
+    pendingVictory = {
+      level: levelConfig.level, finalScore, starsEarned, coinsReward,
+      isNewRecord: finalScore > bestScore,
+      totalStars: totalStars + starsEarned,
+      bestScore: Math.max(bestScore, finalScore),
+      balance: coins + coinsReward
+    };
+    savePendingVictory();
+    gameScreen.inert = true;
+    if (window.parent !== window) window.parent.postMessage('bewords:game-completed', location.origin === 'null' ? '*' : location.origin);
+
+    if (moves > 0) {
+      showPraise(t('sugarCrush'));
+      await wait(450);
+      while (moves > 0) {
+        moves--;
+        const rr = Math.floor(Math.random() * GRID_SIZE);
+        const rc = Math.floor(Math.random() * GRID_SIZE);
+        await shootSugarCrushComet(rr, rc);
+
+        score += 180;
+        const targetCandy = board[rr][rc];
+        if (targetCandy) {
+          targetCandy.special = Math.random() < 0.5 ? 'h-stripe' : 'v-stripe';
+          updateCandyVisual(targetCandy);
+        }
+        spawnLaserEffect(rr, rc, Math.random() < 0.5 ? 'h' : 'v');
+        spawnParticles(rr, rc, '#ffd700');
+        spawnFloatingScore(rr, rc, '+180');
+        sfx.match(3);
+        updateHUD();
+        await wait(80);
+      }
+      await wait(350);
+    }
+
+    triggerDopamineVictoryScreen(pendingVictory, true);
+  } else if (moves <= 0) {
+    isLocked = true;
+    clearHint();
+    setHammerBoosterState(false);
+    sfx.lose();
+    document.getElementById('lose-score').textContent = score;
+    document.getElementById('lose-modal').classList.add('active');
+    if (window.parent !== window) window.parent.postMessage('bewords:game-completed', location.origin === 'null' ? '*' : location.origin);
+  }
+}
+
+/* =========================================================
+   DOPAMINE VICTORY MODAL ORCHESTRATION
+   ========================================================= */
+function clearWinAnimations() {
+  winAnimTimeouts.forEach(id => clearTimeout(id));
+  winAnimTimeouts = [];
+  if (luckyNeedleRAF) {
+    cancelAnimationFrame(luckyNeedleRAF);
+    luckyNeedleRAF = null;
+  }
+  document.getElementById('confetti-container').innerHTML = '';
+}
+
+function scheduleWinTimeout(fn, delay) {
+  const id = setTimeout(fn, delay);
+  winAnimTimeouts.push(id);
+  return id;
+}
+
+function spawnConfettiBurst(count = 55) {
+  const container = document.getElementById('confetti-container');
+  const colors = ['#ff1e56', '#ffdd00', '#00e5ff', '#2ed573', '#ff8800', '#d96bff', '#ffffff'];
+
+  for (let i = 0; i < count; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    const fromLeft = i % 2 === 0;
+    const startX = fromLeft ? (Math.random() * 25) : (75 + Math.random() * 25);
+    const startY = -5 - Math.random() * 15;
+
+    piece.style.left = `${startX}vw`;
+    piece.style.top = `${startY}vh`;
+    piece.style.background = colors[i % colors.length];
+    piece.style.width = `${8 + Math.random() * 7}px`;
+    piece.style.height = `${12 + Math.random() * 10}px`;
+
+    const driftX = (Math.random() - 0.5) * 260;
+    const fallY = window.innerHeight + 120 + Math.random() * 180;
+    piece.style.setProperty('--cx', `${driftX}px`);
+    piece.style.setProperty('--cy', `${fallY}px`);
+    piece.style.animationDuration = `${2.1 + Math.random() * 1.6}s`;
+    piece.style.animationDelay = `${Math.random() * 0.35}s`;
+
+    container.appendChild(piece);
+    setTimeout(() => piece.remove(), 4000);
+  }
+}
+
+function spawnStarImpactEffects(slotEl) {
+  const card = document.getElementById('win-card-box');
+  card.classList.remove('shake-impact');
+  void card.offsetWidth;
+  card.classList.add('shake-impact');
+
+  const wave = document.createElement('div');
+  wave.className = 'star-shockwave';
+  slotEl.appendChild(wave);
+  setTimeout(() => wave.remove(), 600);
+
+  for (let i = 0; i < 8; i++) {
+    const sp = document.createElement('div');
+    sp.className = 'star-sparkle';
+    sp.innerHTML = SVGS.sparkle;
+    const angle = (Math.PI * 2 * i) / 8 + (Math.random() * 0.3);
+    const dist = 42 + Math.random() * 26;
+    sp.style.setProperty('--sx', `${Math.cos(angle) * dist}px`);
+    sp.style.setProperty('--sy', `${Math.sin(angle) * dist}px`);
+    slotEl.appendChild(sp);
+    setTimeout(() => sp.remove(), 650);
+  }
+}
+
+function animateScoreOdometer(finalVal, duration = 1100) {
+  const scoreEl = document.getElementById('win-score');
+  const startTime = performance.now();
+  let lastTick = 0;
+
+  function step(now) {
+    const elapsed = now - startTime;
+    const progress = Math.min(1, elapsed / duration);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    scoreEl.textContent = Math.round(finalVal * eased).toLocaleString();
+
+    if (now - lastTick > 65 && progress < 1) {
+      sfx.scoreTick(progress);
+      lastTick = now;
+    }
+
+    if (progress < 1) requestAnimationFrame(step);
+    else scoreEl.textContent = finalVal.toLocaleString();
+  }
+  requestAnimationFrame(step);
+}
+
+function flyCoinsToBank(coinCountVisual, totalCoinsToAdd, startBalance) {
+  const sourceEl = document.getElementById('win-coin-source');
+  const targetEl = document.getElementById('win-bank-pill');
+  const bankNumEl = document.getElementById('win-bank-coins');
+
+  const sRect = sourceEl.getBoundingClientRect();
+  const tRect = targetEl.getBoundingClientRect();
+
+  const sx = sRect.left + sRect.width / 2;
+  const sy = sRect.top + sRect.height / 2;
+  const tx = tRect.left + tRect.width / 2;
+  const ty = tRect.top + tRect.height / 2;
+
+  let arrived = 0;
+  for (let i = 0; i < coinCountVisual; i++) {
+    scheduleWinTimeout(() => {
+      const coinEl = document.createElement('div');
+      coinEl.className = 'flying-coin';
+      coinEl.innerHTML = SVGS.coin;
+      coinEl.style.left = `${sx - 14}px`;
+      coinEl.style.top = `${sy - 14}px`;
+      document.body.appendChild(coinEl);
+
+      const ctrlX = (sx + tx) / 2 + (Math.random() - 0.5) * 130;
+      const ctrlY = Math.min(sy, ty) - 60 - Math.random() * 50;
+      const dur = 520;
+      const t0 = performance.now();
+
+      function moveCoin(now) {
+        const p = Math.min(1, (now - t0) / dur);
+        const inv = 1 - p;
+        const x = inv * inv * sx + 2 * inv * p * ctrlX + p * p * tx;
+        const y = inv * inv * sy + 2 * inv * p * ctrlY + p * p * ty;
+        const scale = 0.85 + Math.sin(p * Math.PI) * 0.45;
+        coinEl.style.left = `${x - 14}px`;
+        coinEl.style.top = `${y - 14}px`;
+        coinEl.style.transform = `scale(${scale}) rotate(${p * 360}deg)`;
+
+        if (p < 1) {
+          requestAnimationFrame(moveCoin);
+        } else {
+          coinEl.remove();
+          if (pendingVictory?.balance !== startBalance + totalCoinsToAdd) return;
+          arrived++;
+          bankNumEl.textContent = Math.round(startBalance + (totalCoinsToAdd * (arrived / coinCountVisual)));
+          targetEl.classList.remove('coin-hit');
+          void targetEl.offsetWidth;
+          targetEl.classList.add('coin-hit');
+          sfx.coinHit(arrived);
+        }
+      }
+      requestAnimationFrame(moveCoin);
+    }, i * 65);
+  }
+}
+
+function startLuckyMultiplierNeedle() {
+  luckyBonusClaimed = false;
+  luckyNeedlePos = 50;
+  luckyNeedleDir = 1;
+  const needleEl = document.getElementById('multiplier-needle');
+  const btn = document.getElementById('btn-lucky-stop');
+  btn.disabled = false;
+  btn.style.opacity = '1';
+  document.getElementById('btn-lucky-text').textContent = t('claimBonusBtn');
+
+  function updateNeedle() {
+    if (luckyBonusClaimed) return;
+    luckyNeedlePos += luckyNeedleDir * 1.9;
+    if (luckyNeedlePos >= 96) { luckyNeedlePos = 96; luckyNeedleDir = -1; }
+    else if (luckyNeedlePos <= 4) { luckyNeedlePos = 4; luckyNeedleDir = 1; }
+    needleEl.style.left = `${luckyNeedlePos}%`;
+    luckyNeedleRAF = requestAnimationFrame(updateNeedle);
+  }
+  luckyNeedleRAF = requestAnimationFrame(updateNeedle);
+}
+
+function renderClaimedBonus(bonus) {
+  document.getElementById('btn-lucky-stop').disabled = true;
+  document.getElementById('btn-lucky-text').textContent = t('bonusClaimed', `x${bonus.multiplier}`, bonus.coins);
+}
+
+function triggerDopamineVictoryScreen(win, animate = false) {
+  clearWinAnimations();
+  const { level: completedLvl, finalScore, starsEarned, coinsReward, bonus, balance, isNewRecord } = win;
+  const bankBeforeWin = balance - coinsReward;
+
+  document.getElementById('win-subtitle').textContent = t('winSubtitle', completedLvl);
+  document.getElementById('win-quiz-hint').textContent = t('winQuizHint', completedLvl + 1);
+  document.getElementById('win-score').textContent = animate ? '0' : finalScore.toLocaleString();
+  document.getElementById('win-coins-earned').textContent = coinsReward + (bonus?.coins || 0);
+  document.getElementById('win-bank-coins').textContent = animate ? bankBeforeWin : balance;
+
+  const praiseChip = document.getElementById('win-praise-chip');
+  praiseChip.classList.toggle('show', !animate);
+  praiseChip.textContent = starsEarned === 3 ? t('winPraise3') : (starsEarned === 2 ? t('winPraise2') : t('winPraise1'));
+
+  const recordBadge = document.getElementById('win-record-badge');
+  recordBadge.classList.toggle('show', !animate && isNewRecord);
+
+  for (let i = 1; i <= 3; i++) {
+    document.getElementById(`win-star-${i}`).classList.toggle('slam-earned', !animate && i <= starsEarned);
+  }
+
+  document.getElementById('win-modal').classList.add('active');
+  welcomeScreen.inert = true;
+  gameScreen.inert = true;
+  if (bonus) {
+    luckyBonusClaimed = true;
+    renderClaimedBonus(bonus);
+  } else {
+    startLuckyMultiplierNeedle();
+  }
+  if (!animate) return;
+
+  sfx.win();
+  spawnConfettiBurst(45);
+
+  animateScoreOdometer(finalScore, 1100);
+
+  if (isNewRecord) {
+    scheduleWinTimeout(() => recordBadge.classList.add('show'), 950);
+  }
+
+  for (let s = 1; s <= starsEarned; s++) {
+    scheduleWinTimeout(() => {
+      const starEl = document.getElementById(`win-star-${s}`);
+      const slotEl = document.getElementById(`pedestal-${s}`);
+      starEl.classList.add('slam-earned');
+      sfx.starSlam(s);
+      spawnStarImpactEffects(slotEl);
+
+      if (s === starsEarned) {
+        praiseChip.classList.add('show');
+        if (starsEarned === 3) spawnConfettiBurst(60);
+      }
+    }, 320 + (s - 1) * 430);
+  }
+
+  const coinDelay = 380 + starsEarned * 430;
+  scheduleWinTimeout(() => {
+    flyCoinsToBank(10, coinsReward, bankBeforeWin);
+  }, coinDelay);
+}
+
+/* =========================================================
+   UI BUTTON LISTENERS
+   ========================================================= */
+document.getElementById('btn-play').addEventListener('click', () => {
+  sfx.init();
+  startLevel(currentLevel);
+});
+
+document.getElementById('btn-lang-toggle').addEventListener('click', () => {
+  currentLang = currentLang === 'ru' ? 'en' : 'ru';
+  safeSet('cc_inf_lang', currentLang);
+  applyLanguage();
+});
+
+document.getElementById('btn-open-daily').addEventListener('click', () => {
+  sfx.init();
+  renderDailyModal();
+  document.getElementById('daily-modal').classList.add('active');
+});
+
+document.getElementById('btn-claim-daily').addEventListener('click', claimDailyReward);
+
+document.getElementById('btn-open-help').addEventListener('click', () => {
+  sfx.init();
+  document.getElementById('help-modal').classList.add('active');
+});
+
+document.getElementById('btn-game-help').addEventListener('click', () => {
+  sfx.init();
+  document.getElementById('help-modal').classList.add('active');
+});
+
+document.getElementById('btn-close-help').addEventListener('click', () => {
+  document.getElementById('help-modal').classList.remove('active');
+});
+
+document.getElementById('btn-lucky-stop').addEventListener('click', () => {
+  if (!pendingVictory || luckyBonusClaimed || pendingVictory.bonus) return;
+  luckyBonusClaimed = true;
+  if (luckyNeedleRAF) {
+    cancelAnimationFrame(luckyNeedleRAF);
+    luckyNeedleRAF = null;
+  }
+
+  let mult = 1.5;
+  if (luckyNeedlePos >= 41 && luckyNeedlePos <= 59) mult = 3;
+  else if (luckyNeedlePos >= 20 && luckyNeedlePos <= 80) mult = 2;
+
+  const extraCoins = Math.round(pendingVictory.coinsReward * (mult - 1));
+  const bankBeforeBonus = coins;
+  pendingVictory.bonus = { multiplier: mult, coins: extraCoins };
+  pendingVictory.balance += extraCoins;
+  savePendingVictory();
+
+  document.getElementById('win-coins-earned').textContent = pendingVictory.coinsReward + extraCoins;
+  renderClaimedBonus(pendingVictory.bonus);
+
+  sfx.starSlam(3);
+  spawnConfettiBurst(50);
+  flyCoinsToBank(12, extraCoins, bankBeforeBonus);
+});
+
+document.getElementById('btn-next-level').addEventListener('click', () => {
+  if (!pendingVictory) return;
+  const nextLevel = pendingVictory.level + 1;
+  GameLevelQuiz.open({ level: nextLevel }, () => {
+    currentLevel = Math.max(nextLevel, Number(safeGet('cc_inf_level', '1')) || 1);
+    safeSet('cc_inf_level', currentLevel);
+    safeSet(pendingVictoryKey, '');
+    pendingVictory = null;
+    clearWinAnimations();
+    document.getElementById('win-modal').classList.remove('active');
+    welcomeScreen.inert = false;
+    gameScreen.inert = false;
+    startLevel(currentLevel);
+  });
+});
+
+document.getElementById('btn-retry-level').addEventListener('click', () => {
+  document.getElementById('lose-modal').classList.remove('active');
+  startLevel(currentLevel);
+});
+
+document.getElementById('btn-extra-moves').addEventListener('click', () => {
+  if (coins < 50) {
+    showPraise(t('notEnoughCoins'));
+    sfx.invalid();
+    return;
+  }
+  addCoins(-50);
+  sfx.coin();
+  moves += 5;
+  isLocked = false;
+  updateHUD();
+  document.getElementById('lose-modal').classList.remove('active');
+  resetHintTimer();
+});
+
+document.getElementById('btn-home').addEventListener('click', () => {
+  clearHint();
+  clearWinAnimations();
+  setHammerBoosterState(false);
+  gameScreen.classList.add('hidden');
+  updateWelcomeUI();
+  welcomeScreen.classList.remove('hidden');
+});
+
+document.getElementById('btn-sound').addEventListener('click', (e) => {
+  sfx.enabled = !sfx.enabled;
+  e.currentTarget.innerHTML = sfx.enabled ? SVGS.soundOn : SVGS.soundOff;
+});
+
+/* Redesigned Boosters Dock Listeners */
+document.getElementById('booster-hammer').addEventListener('click', () => {
+  if (isLocked) return;
+  if (activeBooster === 'hammer') {
+    setHammerBoosterState(false);
+    return;
+  }
+  if (coins < 40) {
+    showPraise(t('notEnoughCoins'));
+    sfx.invalid();
+    return;
+  }
+  setHammerBoosterState(true);
+});
+
+document.getElementById('booster-bomb').addEventListener('click', () => {
+  if (isLocked) return;
+  setHammerBoosterState(false);
+  if (coins < 60) {
+    showPraise(t('notEnoughCoins'));
+    sfx.invalid();
+    return;
+  }
+  const normals = [];
+  for (let r = 0; r < GRID_SIZE; r++) {
+    for (let c = 0; c < GRID_SIZE; c++) {
+      if (board[r][c] && !board[r][c].special) normals.push(board[r][c]);
+    }
+  }
+  if (normals.length === 0) return;
+  addCoins(-60);
+  sfx.specialSpawn();
+  const chosen = normals[Math.floor(Math.random() * normals.length)];
+  chosen.special = 'bomb';
+  updateCandyVisual(chosen);
+  spawnParticles(chosen.r, chosen.c, '#ffd700');
+});
+
+document.getElementById('booster-shuffle').addEventListener('click', () => {
+  if (isLocked) return;
+  setHammerBoosterState(false);
+  if (coins < 25) {
+    showPraise(t('notEnoughCoins'));
+    sfx.invalid();
+    return;
+  }
+  addCoins(-25);
+  sfx.swap();
+  showPraise(t('noMovesShuffle'));
+  shuffleBoardInstant();
+});
+
+document.getElementById('booster-moves').addEventListener('click', () => {
+  if (isLocked) return;
+  setHammerBoosterState(false);
+  if (coins < 50) {
+    showPraise(t('notEnoughCoins'));
+    sfx.invalid();
+    return;
+  }
+  addCoins(-50);
+  sfx.coin();
+  moves += 5;
+  updateHUD();
+});
+
+function wait(ms) {
+  return new Promise(res => setTimeout(res, ms));
+}
+
+// Boot
+injectStaticSVGs();
+createBackgroundBubbles();
+applyLanguage();
+
+if (pendingVictory) {
+  savePendingVictory();
+  isLocked = true;
+  triggerDopamineVictoryScreen(pendingVictory);
+} else if (canClaimDaily()) {
+  setTimeout(() => {
+    if (pendingVictory) return;
+    renderDailyModal();
+    document.getElementById('daily-modal').classList.add('active');
+  }, 500);
+}
+</script>
+</body>
+</html>

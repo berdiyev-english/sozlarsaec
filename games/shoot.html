@@ -924,7 +924,24 @@
             margin-top: 18px;
         }
 
+        body {
+            --quiz-surface: var(--bg-primary);
+            --quiz-ink: var(--text-primary);
+            --quiz-edge: var(--border-color);
+            --quiz-accent: #1c8752;
+            --quiz-shadow: #0e5934;
+        }
+
+        #levelQuizHint {
+            max-width: 24rem;
+            margin: 0 0 12px;
+            padding-inline: 8px;
+            text-align: center;
+            color: var(--text-secondary);
+            font-weight: 700;
+        }
     </style>
+    <link rel="stylesheet" href="level-quiz.css">
 </head>
 <body>
     <div id="gameContainer">
@@ -1063,9 +1080,10 @@
                 <i class="fas fa-star"></i>
                 Счёт: <strong id="levelScore">0</strong>
             </p>
-            <button class="play-btn" id="nextLevelBtn">
-                <span>СЛЕДУЮЩИЙ</span>
-                <i class="fas fa-arrow-right"></i>
+            <p id="levelQuizHint"></p>
+            <button type="button" class="play-btn" id="nextLevelBtn" aria-describedby="levelQuizHint">
+                <span>ПРОЙТИ КВИЗ</span>
+                <i class="fas fa-arrow-right" aria-hidden="true"></i>
             </button>
         </div>
 
@@ -1092,6 +1110,7 @@
         </div>
     </div>
 
+    <script src="level-quiz.js"></script>
     <script>
         // --- Audio System (Resilient) ---
         const AudioContext = window.AudioContext || window.webkitAudioContext;
@@ -1296,7 +1315,9 @@
         let score = 0;
         let comboStreak = 0;
         let level = 1;
-        let maxLevel = parseInt(localStorage.getItem('bobBubblesMaxLevel')) || 1;
+        const levelStorageKey = 'bobBubblesCurrentLevel';
+        const pendingWinKey = 'bobBubblesPendingWin';
+        let maxLevel = Math.max(getSavedLevel(), Number(localStorage.getItem('bobBubblesMaxLevel')) || 1);
         let gameState = 'start';
         let shotsFired = 0;
         let shotsUntilRow = 6;
@@ -1471,6 +1492,7 @@
         }
 
         function initLevel(lvl) {
+            if (window.parent !== window) window.parent.postMessage('bewords:game-started', location.origin === 'null' ? '*' : location.origin);
             level = lvl;
             levelVal.textContent = level;
             bubbles = [];
@@ -2134,25 +2156,52 @@
             }
         }
 
-        function levelComplete() {
-            gameState = 'levelup';
-            playSound('win');
-            
-            localStorage.setItem('bobBubblesCurrentLevel', level + 1);
+        function getSavedLevel() {
+            const saved = Number(localStorage.getItem(levelStorageKey));
+            return Number.isSafeInteger(saved) && saved > 0 ? saved : 1;
+        }
 
+        function showVictory(animate = false) {
+            gameState = 'levelup';
             toggleScreens('levelUp');
             document.getElementById('levelCompleteNum').textContent = level;
             document.getElementById('levelScore').textContent = score;
-            
-            const stars = [document.getElementById('star1'), document.getElementById('star2'), document.getElementById('star3')];
-            stars.forEach(s => s.classList.remove('active'));
-            
-            setTimeout(() => stars[0].classList.add('active'), 300);
-            setTimeout(() => stars[1].classList.add('active'), 600);
-            setTimeout(() => stars[2].classList.add('active'), 900);
+            document.getElementById('levelQuizHint').textContent =
+                `Закрепи 3 слова, чтобы открыть уровень ${level + 1}.`;
+
+            for (let i = 1; i <= 3; i++) {
+                const star = document.getElementById(`star${i}`);
+                star.classList.toggle('active', !animate);
+                if (animate) setTimeout(() => star.classList.add('active'), i * 300);
+            }
+        }
+
+        function restoreVictory() {
+            let win;
+            try {
+                win = JSON.parse(localStorage.getItem(pendingWinKey));
+            } catch {
+                return false;
+            }
+            if (win?.level !== getSavedLevel() || !Number.isFinite(win.score)) return false;
+            level = win.level;
+            score = win.score;
+            showVictory();
+            return true;
+        }
+
+        function levelComplete() {
+            if (gameState !== 'playing') return;
+            localStorage.setItem(pendingWinKey, JSON.stringify({ level, score }));
+            if (window.parent !== window) window.parent.postMessage('bewords:game-completed', location.origin === 'null' ? '*' : location.origin);
+            playSound('win');
+            showVictory(true);
         }
 
         function gameOver() {
+            if (gameState !== 'gameover') {
+                if (window.parent !== window) window.parent.postMessage('bewords:game-completed', location.origin === 'null' ? '*' : location.origin);
+            }
             gameState = 'gameover';
             toggleScreens('gameOver');
             document.getElementById('finalScore').textContent = score;
@@ -2200,16 +2249,11 @@
         document.getElementById('startBtn').addEventListener('click', () => {
             initAudio();
             initPopAudio();
-            const savedLevel = parseInt(localStorage.getItem('bobBubblesCurrentLevel')) || 1;
-            initLevel(savedLevel);
-            score = 0; scoreVal.textContent = 0;
+            if (restoreVictory()) return;
+            score = 0;
+            scoreVal.textContent = 0;
+            initLevel(getSavedLevel());
         });
-
-        const savedLvl = parseInt(localStorage.getItem('bobBubblesCurrentLevel')) || 1;
-        if(savedLvl > 1) {
-            const btn = document.getElementById('startBtn');
-            btn.innerHTML = `<i class="fas fa-play"></i><span>УРОВЕНЬ ${savedLvl}</span>`;
-        }
         
         document.getElementById('pauseBtn').addEventListener('click', () => {
             gameState = 'paused';
@@ -2231,12 +2275,19 @@
         });
         
         document.getElementById('nextLevelBtn').addEventListener('click', () => {
-            level++;
-            if (level > maxLevel) {
-                maxLevel = level;
-                localStorage.setItem('bobBubblesMaxLevel', maxLevel);
-            }
-            initLevel(level);
+            if (gameState !== 'levelup') return;
+            const next = level + 1;
+            GameLevelQuiz.open({ level: next }, () => {
+                const saved = Math.max(next, getSavedLevel());
+                localStorage.setItem(levelStorageKey, saved);
+                localStorage.removeItem(pendingWinKey);
+                if (saved > maxLevel) {
+                    maxLevel = saved;
+                    localStorage.setItem('bobBubblesMaxLevel', maxLevel);
+                }
+                scoreVal.textContent = score;
+                initLevel(saved);
+            });
         });
         
         document.getElementById('restartBtn').addEventListener('click', () => {
@@ -2245,10 +2296,11 @@
         });
         
         const toMenu = () => {
+            if (restoreVictory()) return;
             toggleScreens('start');
             gameState = 'start';
             // Update start button text
-            const currentSavedLvl = parseInt(localStorage.getItem('bobBubblesCurrentLevel')) || 1;
+            const currentSavedLvl = getSavedLevel();
             const btn = document.getElementById('startBtn');
             if(currentSavedLvl > 1) {
                 btn.innerHTML = `<i class="fas fa-play"></i><span>УРОВЕНЬ ${currentSavedLvl}</span>`;
@@ -2260,9 +2312,9 @@
         document.getElementById('quitBtn').addEventListener('click', toMenu);
         document.getElementById('menuBtn').addEventListener('click', toMenu);
 
+        toMenu();
         resize();
         loop();
 
     </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a39f5dc65ce2ef0f',t:'MTc4OTIyMDg3MA=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>

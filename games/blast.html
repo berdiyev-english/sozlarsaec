@@ -443,7 +443,32 @@
             30%  { transform: translateX(-50%) translateY(0) scale(1); }
             100% { opacity: 0; transform: translateX(-50%) translateY(-55px) scale(1); }
         }
+        body {
+            --quiz-surface: var(--panel-bg);
+            --quiz-ink: var(--text-main);
+            --quiz-edge: var(--grid-bg);
+            --quiz-accent: #388600;
+            --quiz-shadow: #286500;
+        }
+        .blast-level {
+            display: flex;
+            width: 100%;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px 12px;
+            padding: 3px 4px;
+            font-size: 14px;
+            font-weight: 800;
+        }
+        #blast-unlock {
+            min-height: 36px;
+            padding: 5px 10px;
+            font-size: 13px;
+        }
+        #blast-unlock[hidden] { display: none; }
     </style>
+    <link rel="stylesheet" href="level-quiz.css">
 </head>
 <body>
 
@@ -466,6 +491,11 @@
             <button class="duo-btn icon-btn" onclick="openSettings()"><i class="fa-solid fa-gear"></i></button>
             <button class="duo-btn" onclick="resetGame()">Заново</button>
         </div>
+    </div>
+
+    <div class="blast-level">
+        <span id="blast-level-label">Уровень 1</span>
+        <button type="button" class="duo-btn primary" id="blast-unlock" hidden>Открыть уровень 2</button>
     </div>
 
     <div id="board-wrapper">
@@ -512,6 +542,7 @@
 
 </div>
 
+<script src="level-quiz.js"></script>
 <script>
     const BOARD_SIZE = 8;
     const boardEl = document.getElementById('board');
@@ -519,6 +550,12 @@
     const bestScoreEl = document.getElementById('best-score');
     const ghostEl = document.getElementById('drag-ghost');
     const messageContainer = document.getElementById('message-container');
+    const unlockButton = document.getElementById('blast-unlock');
+    const levelLabel = document.getElementById('blast-level-label');
+    const levelThresholds = [600, 1500];
+    const gameSaveKey = 'bewords-blast-game';
+    let gameLevel = 1;
+    let roundEnded = false;
 
     let grid = [];
     let score = 0;
@@ -763,6 +800,7 @@
     }
 
     function startDrag(e, index) {
+        if (hasLevelQuiz() || roundEnded) return;
         e.preventDefault();
         const slot = document.getElementById(`slot-${index}`);
         isDragging = true;
@@ -874,6 +912,9 @@
 
         dragIndex = -1;
         renderTray();
+        saveGame();
+        renderLevel();
+        if (hasLevelQuiz()) unlockButton.click();
     }
 
     function canPlace(matrix, row, col) {
@@ -1047,7 +1088,61 @@
         bestScoreEl.innerText = bestScore;
     }
 
+    function hasLevelQuiz() {
+        return gameLevel <= levelThresholds.length && score >= levelThresholds[gameLevel - 1];
+    }
+
+    function renderLevel() {
+        const threshold = levelThresholds[gameLevel - 1];
+        levelLabel.textContent = threshold && !hasLevelQuiz()
+            ? `Уровень ${gameLevel} · Цель ${threshold} очков` : `Уровень ${gameLevel}`;
+        unlockButton.textContent = `Открыть уровень ${gameLevel + 1}`;
+        unlockButton.hidden = !hasLevelQuiz();
+    }
+
+    unlockButton.onclick = () => {
+        if (!hasLevelQuiz()) return;
+        GameLevelQuiz.open({ level: gameLevel + 1 }, () => {
+            gameLevel++;
+            saveGame();
+            renderLevel();
+            if (hasLevelQuiz()) unlockButton.focus();
+            else checkGameOver();
+        });
+    };
+
+    function saveGame() {
+        localStorage.setItem(gameSaveKey, JSON.stringify({
+            grid, trayShapes, score, comboCount, gameLevel, roundEnded, recordBrokenThisGame
+        }));
+    }
+
+    function restoreGame() {
+        let saved;
+        try { saved = JSON.parse(localStorage.getItem(gameSaveKey)); } catch { return false; }
+        if (!Array.isArray(saved?.grid) || saved.grid.length !== BOARD_SIZE ||
+            !saved.grid.every(row => Array.isArray(row) && row.length === BOARD_SIZE) ||
+            !Array.isArray(saved.trayShapes) || saved.trayShapes.length !== 3) return false;
+
+        grid = saved.grid;
+        trayShapes = saved.trayShapes;
+        score = Number(saved.score) || 0;
+        comboCount = Number(saved.comboCount) || 0;
+        gameLevel = Math.max(1, Math.min(3, Number(saved.gameLevel) || 1));
+        recordBrokenThisGame = saved.recordBrokenThisGame === true;
+        roundEnded = saved.roundEnded === true;
+        scoreEl.innerText = score;
+        grid.forEach((row, r) => row.forEach((color, c) => {
+            if (color) document.getElementById(`cell-${r}-${c}`).className = 'cell block ' + color;
+        }));
+        renderTray();
+        renderLevel();
+        checkGameOver();
+        return true;
+    }
+
     function checkGameOver() {
+        if (hasLevelQuiz()) return;
         let canPlay = false;
         const available = trayShapes.filter(s => s !== null);
 
@@ -1065,6 +1160,11 @@
         }
 
         if (!canPlay) {
+            if (!roundEnded) {
+                roundEnded = true;
+                saveGame();
+                if (window.parent !== window) window.parent.postMessage('bewords:game-completed', location.origin === 'null' ? '*' : location.origin);
+            }
             document.getElementById('final-score').innerText = score;
             document.getElementById('final-best').innerText = bestScore;
             document.getElementById('new-record-badge').style.display = recordBrokenThisGame ? 'block' : 'none';
@@ -1076,6 +1176,12 @@
     }
 
     function resetGame() {
+        if (hasLevelQuiz()) {
+            unlockButton.click();
+            return;
+        }
+        roundEnded = false;
+        if (window.parent !== window) window.parent.postMessage('bewords:game-started', location.origin === 'null' ? '*' : location.origin);
         score = 0;
         comboCount = 0;
         recordBrokenThisGame = false;
@@ -1085,12 +1191,14 @@
         createBoard();
         trayShapes = [getRandomShape(), getRandomShape(), getRandomShape()];
         renderTray();
+        renderLevel();
+        saveGame();
     }
 
     createBoard();
     updateBestScoreDisplay();
     updateSettingsUI();
-    resetGame();
+    if (!restoreGame()) resetGame();
 </script>
 </body>
 </html>

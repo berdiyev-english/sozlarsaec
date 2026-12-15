@@ -1,582 +1,404 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Flying Bob - Летающий кот Боб</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        html { height: 100%; }
-
-        body {
-            overflow: hidden;
-            touch-action: manipulation;
-            overscroll-behavior: none;
-            /* Фон совпадает с верхом игрового неба — никаких швов и «обрезов» */
-            background: #87CEEB;
-            min-height: 100vh;
-            min-height: 100dvh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-        }
-
-        /* Игровое поле занимает ВСЮ высоту экрана: ничего не обрезается сверху и снизу */
-        #gameContainer {
-            position: relative;
-            width: 100%;
-            max-width: 480px;
-            height: 100vh;
-            height: 100dvh;
-            overflow: hidden;
-            background: #87CEEB;
-            box-shadow: 0 0 40px rgba(0, 0, 0, 0.25);
-        }
-
-        #gameCanvas {
-            display: block;
-            width: 100%;
-            height: 100%;
-            background: #87CEEB;
-        }
-
-        #startScreen, #gameOverScreen {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            background: rgba(0, 0, 0, 0.5);
-            z-index: 10;
-            padding: calc(env(safe-area-inset-top, 0px) + 10px) 16px calc(env(safe-area-inset-bottom, 0px) + 10px);
-            overflow-y: auto;
-        }
-
-        .game-title {
-            font-size: 3rem;
-            color: #FFD700;
-            text-shadow: 3px 3px 0 #8B4513, -1px -1px 0 #8B4513, 1px -1px 0 #8B4513, -1px 1px 0 #8B4513;
-            margin-bottom: 20px;
-            animation: bounce 1s infinite;
-        }
-
-        @keyframes bounce {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-10px); }
-        }
-
-        .play-btn {
-            padding: 15px 50px;
-            font-size: 1.5rem;
-            background: linear-gradient(to bottom, #4CAF50, #45a049);
-            color: white;
-            border: 4px solid #2E7D32;
-            border-radius: 50px;
-            cursor: pointer;
-            box-shadow: 0 6px 0 #2E7D32;
-            transition: all 0.1s;
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .play-btn:active {
-            box-shadow: 0 2px 0 #2E7D32;
-            transform: translateY(4px);
-        }
-
-        #score {
-            position: absolute;
-            top: 20px;
-            top: calc(env(safe-area-inset-top, 0px) + 14px);
-            left: 50%;
-            transform: translateX(-50%);
-            font-size: 3rem;
-            line-height: 1;
-            color: white;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
-            z-index: 5;
-            padding: 2px 14px;
-            border-radius: 20px;
-            background: rgba(0, 0, 0, 0.15);
-        }
-
-        .final-score {
-            font-size: 2rem;
-            color: white;
-            margin: 20px 0;
-        }
-
-        .best-score {
-            font-size: 1.2rem;
-            color: #FFD700;
-            margin-bottom: 20px;
-        }
-
-        .hidden {
-            display: none !important;
-        }
-
-        .bob-preview {
-            width: 120px;
-            height: 120px;
-            margin-bottom: 20px;
-            animation: float 2s ease-in-out infinite;
-        }
-
-        /* Стили для обложки игры на старте */
-        .game-cover {
-            width: 260px;
-            height: auto;
-            max-width: 70vw;
-            max-height: 34vh;
-            object-fit: cover;
-            border-radius: 20px;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
-            margin-bottom: 25px;
-            border: 6px solid #FFFFFF;
-            transform: rotate(-3deg);
-            transition: transform 0.5s ease;
-            flex: 0 0 auto;
-        }
-
-        .game-over-img {
-            width: 260px;
-            height: auto;
-            max-width: 70vw;
-            max-height: 30vh;
-            object-fit: cover;
-            border-radius: 15px;
-            margin-bottom: 20px;
-            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
-            border: 4px solid white;
-        }
-
-        .game-cover:hover {
-            transform: rotate(0deg) scale(1.05);
-        }
-
-        @keyframes float {
-            0%, 100% { transform: translateY(0) rotate(-5deg); }
-            50% { transform: translateY(-15px) rotate(5deg); }
-        }
-
-        .level-badge {
-            background: rgba(0, 0, 0, 0.6);
-            padding: 8px 18px;
-            border-radius: 20px;
-            color: #FFD700;
-            font-size: 1.1rem;
-            margin-bottom: 15px;
-            border: 2px solid #FFD700;
-            display: inline-flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 4px;
-            text-align: center;
-            line-height: 1.3;
-            max-width: 90%;
-        }
-
-        .badge-row {
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            white-space: nowrap;
-        }
-
-        .continue-note {
-            color: #7CFFB2;
-            font-weight: 600;
-            font-size: 0.92em;
-            border-top: 1px solid rgba(124, 255, 178, 0.35);
-            padding-top: 5px;
-            width: 100%;
-            justify-content: center;
-        }
-
-        #levelDisplay {
-            position: absolute;
-            top: 20px;
-            top: calc(env(safe-area-inset-top, 0px) + 14px);
-            left: 20px;
-            left: calc(env(safe-area-inset-left, 0px) + 16px);
-            font-size: 1.5rem;
-            color: white;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
-            z-index: 5;
-            font-weight: bold;
-            font-family: 'Arial', sans-serif;
-            padding: 4px 12px;
-            border-radius: 20px;
-            background: rgba(0, 0, 0, 0.15);
-            line-height: 1.1;
-        }
-
-
-        .instructions {
-            color: white;
-            font-size: 1rem;
-            margin-top: 20px;
-            text-align: center;
-            opacity: 0.8;
-        }
-
-        #pauseBtn, #muteBtn {
-            position: absolute;
-            top: 20px;
-            top: calc(env(safe-area-inset-top, 0px) + 14px);
-            width: 50px;
-            height: 50px;
-            padding: 0;
-            background: rgba(0, 0, 0, 0.3);
-            border: 2px solid white;
-            border-radius: 50%;
-            color: white;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            cursor: pointer;
-            z-index: 20;
-            transition: transform 0.1s;
-        }
-
-        #pauseBtn svg, #muteBtn svg { display: block; }
-
-        #pauseBtn {
-            right: 20px;
-            right: calc(env(safe-area-inset-right, 0px) + 16px);
-        }
-
-        #muteBtn {
-            right: 82px;
-            right: calc(env(safe-area-inset-right, 0px) + 78px);
-        }
-
-        #pauseBtn:active, #muteBtn:active {
-            transform: scale(0.9);
-        }
-
-        #pauseScreen, #levelUpScreen {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            background: rgba(0, 0, 0, 0.5);
-            z-index: 30;
-            backdrop-filter: blur(4px);
-            padding: 16px;
-        }
-
-        .pause-title {
-            font-size: 3rem;
-            color: white;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
-            margin-bottom: 30px;
-        }
-
-        /* ---------- Экран "уровень пройден" ---------- */
-        #levelUpScreen {
-            z-index: 25;
-            background: radial-gradient(circle at 50% 40%, rgba(255,193,7,0.35) 0%, rgba(0,0,0,0.55) 65%);
-            animation: fadeIn 0.25s ease;
-            overflow: hidden;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
-
-        .confetti {
-            position: absolute;
-            inset: 0;
-            pointer-events: none;
-        }
-
-        .confetti span {
-            position: absolute;
-            top: -20px;
-            width: 10px;
-            height: 16px;
-            opacity: 0.9;
-            border-radius: 2px;
-            animation: confettiFall 2.6s linear infinite;
-        }
-
-        @keyframes confettiFall {
-            0%   { transform: translateY(-20px) rotate(0deg); opacity: 1; }
-            100% { transform: translateY(120vh) rotate(360deg); opacity: 0.9; }
-        }
-
-        .confetti span:nth-child(1)  { left: 5%;  background:#FFD700; animation-delay: 0s;    }
-        .confetti span:nth-child(2)  { left: 15%; background:#FF6B6B; animation-delay: 0.3s;  }
-        .confetti span:nth-child(3)  { left: 25%; background:#4CAF50; animation-delay: 0.6s;  }
-        .confetti span:nth-child(4)  { left: 35%; background:#42A5F5; animation-delay: 0.15s; }
-        .confetti span:nth-child(5)  { left: 45%; background:#FF9800; animation-delay: 0.9s;  }
-        .confetti span:nth-child(6)  { left: 55%; background:#E91E63; animation-delay: 0.45s; }
-        .confetti span:nth-child(7)  { left: 65%; background:#FFD700; animation-delay: 0.75s; }
-        .confetti span:nth-child(8)  { left: 75%; background:#4CAF50; animation-delay: 0.2s;  }
-        .confetti span:nth-child(9)  { left: 85%; background:#42A5F5; animation-delay: 1.1s;  }
-        .confetti span:nth-child(10) { left: 95%; background:#FF6B6B; animation-delay: 0.55s; }
-        .confetti span:nth-child(11) { left: 50%; background:#FF9800; animation-delay: 1.3s;  }
-        .confetti span:nth-child(12) { left: 10%; background:#E91E63; animation-delay: 1.6s;  }
-
-        .level-up-emoji {
-            font-size: 4.5rem;
-            margin-bottom: 6px;
-            color: #FFD700;
-            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.4));
-            animation: houseWobble 0.9s ease infinite;
-        }
-
-        @keyframes houseWobble {
-            0%, 100% { transform: rotate(-6deg) scale(1); }
-            50% { transform: rotate(6deg) scale(1.08); }
-        }
-
-        .level-up-title {
-            font-size: 2.2rem;
-            font-weight: 800;
-            margin-bottom: 8px;
-            text-align: center;
-            color: #FFFFFF;
-            letter-spacing: 0.5px;
-            text-shadow: 2px 2px 0 #E65100, 0 6px 16px rgba(0,0,0,0.45);
-            animation: titlePop 1.6s ease-in-out infinite;
-        }
-
-        @keyframes titlePop {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.04); }
-        }
-
-        .level-up-sub {
-            font-size: 1.1rem;
-            color: white;
-            margin-bottom: 25px;
-            text-align: center;
-            text-shadow: 1px 1px 3px rgba(0,0,0,0.5);
-        }
-
-        #continueBtn {
-            background: linear-gradient(to bottom, #FFC107, #FF9800);
-            border-color: #E65100;
-            box-shadow: 0 6px 0 #E65100, 0 0 20px rgba(255,193,7,0.6);
-            animation: pulseGlow 1.4s ease-in-out infinite;
-        }
-
-        @keyframes pulseGlow {
-            0%, 100% { box-shadow: 0 6px 0 #E65100, 0 0 12px rgba(255,193,7,0.5); }
-            50% { box-shadow: 0 6px 0 #E65100, 0 0 26px rgba(255,193,7,0.9); }
-        }
-
-        /* На узких экранах HUD компактнее: счёт, уровень и кнопки не наезжают друг на друга */
-        @media (max-width: 400px) {
-            #levelDisplay { font-size: 1.25rem; padding: 3px 10px; }
-            #score { padding: 2px 10px; }
-            #pauseBtn, #muteBtn { width: 42px; height: 42px; }
-            #pauseBtn { right: calc(env(safe-area-inset-right, 0px) + 12px); }
-            #muteBtn { right: calc(env(safe-area-inset-right, 0px) + 60px); }
-        }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Летающий Боб — BeWords</title>
+  <style>
+    @font-face { font-family: Nunito; src: url('../fonts/nunito-latin-800-normal.woff2'); font-weight: 800; font-display: swap; }
+    @font-face { font-family: Nunito; src: url('../fonts/nunito-cyrillic-800-normal.woff2'); font-weight: 800; font-display: swap; unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+    * { box-sizing: border-box; }
+    body {
+      --base: #f0f8fc; --surface: #fff; --edge: #d3e6ee; --ink: #244252;
+      --new-bg: #fff3cc; --new-ink: #724300; --new-edge: #d09528;
+      --muted: #3e5868; --green: #418d04; --green-edge: #2e6902; --red: #a91833;
+      margin: 0;
+      color: var(--ink);
+      background: var(--base);
+      font: 800 16px/1.35 Nunito, system-ui, sans-serif;
+    }
+    body[data-theme="dark"] {
+      --base: #131f24; --surface: #1f2937; --edge: #354754; --ink: #f1f7fa;
+      --new-bg: #493811; --new-ink: #ffe39a; --new-edge: #af802e;
+      --muted: #bdcdd5; --green: #4a9705; --green-edge: #377202; --red: #ff9aab;
+    }
+    body { background: #87ceeb; }
+    main {
+      position: relative;
+      width: min(100%, 540px);
+      height: 100dvh;
+      min-height: 0;
+      margin: 0 auto;
+      overflow: hidden;
+      background: #87ceeb;
+      box-shadow: 0 0 36px rgb(34 68 80 / 26%);
+    }
+    h1, h2, p { margin: 0; }
+    p { color: var(--muted); }
+    button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+    button:disabled { cursor: default; }
+    #panel h1:focus, #panel h2:focus { outline: none; }
+    .hud {
+      position: absolute;
+      inset: max(9px, env(safe-area-inset-top)) 12px auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border: 2px solid var(--edge);
+      border-radius: 12px;
+      background: var(--surface);
+    }
+    #flightNotice {
+      position: absolute;
+      inset: 64px 14px auto;
+      width: fit-content;
+      max-width: calc(100% - 28px);
+      margin-inline: auto;
+      padding: 6px 12px;
+      border-radius: 10px;
+      color: var(--ink);
+      background: var(--surface);
+      box-shadow: 0 2px 0 var(--edge);
+    }
+    #flightNotice:empty { display: none; }
+    #flightNotice:focus { outline: none; }
+    .progress { display: flex; gap: 8px; align-items: center; flex: 1; min-width: 0; }
+    progress {
+      width: min(100%, 220px);
+      min-width: 0;
+      height: 10px;
+      appearance: none;
+      border: 0;
+      border-radius: 999px;
+      background: var(--edge);
+      overflow: hidden;
+    }
+    progress::-webkit-progress-bar { background: var(--edge); }
+    progress::-webkit-progress-value { background: var(--green); border-radius: 999px; }
+    progress::-moz-progress-bar { background: var(--green); border-radius: 999px; }
+    #count { flex: none; font-variant-numeric: tabular-nums; }
+    #hearts { display: flex; gap: 4px; color: #e3385f; font-size: 1.24rem; letter-spacing: 1px; }
+    #hearts .empty { color: var(--muted); opacity: .46; }
+    canvas { display: block; width: 100%; height: 100%; }
+    #panel {
+      position: absolute;
+      inset: auto 12px max(12px, env(safe-area-inset-bottom));
+      max-height: 58%;
+      overflow: auto;
+      display: grid;
+      gap: 10px;
+      padding: 12px;
+      border: 2px solid var(--edge);
+      border-radius: 16px;
+      background: var(--surface);
+      box-shadow: 0 3px 0 var(--edge);
+    }
+    #panel:has(.crash-art) {
+      max-height: 82%;
+      text-align: center;
+    }
+    .crash-art {
+      display: block;
+      justify-self: center;
+      width: 100%;
+      max-width: 290px;
+      height: auto;
+      max-height: min(36dvh, 220px);
+      object-fit: contain;
+      border-radius: 12px;
+    }
+    .word { display: flex; align-items: center; gap: 8px; }
+    .word h2 { min-width: 0; overflow-wrap: anywhere; font-size: 1.28rem; }
+    h1 { font-size: 1.45rem; }
+    .speaker {
+      display: grid; place-items: center; flex: none; width: 36px; height: 36px;
+      border: 2px solid var(--edge); border-radius: 10px; background: var(--base);
+    }
+    .speaker svg { width: 19px; height: 19px; }
+    #panel:has(.new) {
+      border-color: var(--new-edge);
+      box-shadow: 0 3px 0 var(--new-edge);
+    }
+    #panel:has(.new) .word h2 { font-size: 1.5rem; }
+    .new {
+      justify-self: start;
+      padding: 3px 9px;
+      border-radius: 8px;
+      color: var(--new-ink);
+      background: var(--new-bg);
+      font-size: .82rem;
+    }
+    .answers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+    .answers button {
+      min-height: 43px; padding: 5px 8px; border: 2px solid var(--edge); border-bottom-width: 4px;
+      border-radius: 11px; background: var(--base); overflow-wrap: anywhere;
+      font-size: .94rem;
+    }
+    .answers .correct { border-color: var(--green); }
+    .answers .wrong { border-color: var(--red); }
+    .action {
+      width: 100%; min-height: 44px; padding: 8px 12px; border: 0;
+      border-bottom: 4px solid var(--green-edge); border-radius: 11px;
+      background: var(--green); color: #fff;
+    }
+    .action:disabled { opacity: .66; }
+    [hidden] { display: none !important; }
+    @media (max-height: 550px) {
+      #panel { padding: 8px 10px; gap: 6px; }
+    }
+  </style>
 </head>
 <body>
-    <div id="gameContainer">
-        <canvas id="gameCanvas"></canvas>
-        <div id="score" class="hidden">0</div>
-        <div id="levelDisplay" class="hidden">LVL 1</div>
-        <button id="muteBtn" class="hidden" aria-label="Звук"></button>
-        <button id="pauseBtn" class="hidden" aria-label="Пауза"></button>
-
-        <!-- Pause Screen -->
-        <div id="pauseScreen" class="hidden">
-            <h2 class="pause-title">ПАУЗА</h2>
-            <button class="play-btn" id="resumeBtn"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M8 4l12 8-12 8z"/></svg> ПРОДОЛЖИТЬ</button>
-        </div>
-
-        <!-- Level Up Screen -->
-        <div id="levelUpScreen" class="hidden">
-            <div class="confetti">
-                <span></span><span></span><span></span><span></span><span></span><span></span>
-                <span></span><span></span><span></span><span></span><span></span><span></span>
-            </div>
-            <div class="level-up-emoji">
-                <svg viewBox="0 0 64 64" width="72" height="72" aria-hidden="true">
-                    <path d="M32 8L6 30h7v24a2 2 0 002 2h34a2 2 0 002-2V30h7L32 8z" fill="#FFD08A" stroke="#B4651A" stroke-width="3" stroke-linejoin="round"/>
-                    <path d="M32 8L6 30h52L32 8z" fill="#E2574C" stroke="#A83228" stroke-width="3" stroke-linejoin="round"/>
-                    <rect x="26" y="38" width="12" height="18" rx="2" fill="#8B5A2B" stroke="#5E3A16" stroke-width="2.5"/>
-                    <rect x="41" y="35" width="9" height="9" rx="1.5" fill="#AFE4FF" stroke="#4A86A8" stroke-width="2.5"/>
-                </svg>
-            </div>
-            <h2 class="level-up-title">Уровень <span id="levelUpNum">1</span> пройден!</h2>
-            <p class="level-up-sub">Боб долетел до дома. Дальше — уровень <span id="levelUpNext">2</span>, будет быстрее!</p>
-            <button class="play-btn" id="continueBtn"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M4 5l8 7-8 7z"/><path d="M13 5l8 7-8 7z"/></svg> ДАЛЬШЕ</button>
-        </div>
-
-        <!-- Start Screen -->
-        <div id="startScreen">
-            <img src="../app-photos/games/bird.jpg" alt="Flying Bob Cover" class="game-cover" id="coverImg">
-            <h1 class="game-title">Flying Bob</h1>
-            <div class="level-badge">
-                <span class="badge-row">
-                    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M7 4h10v3a5 5 0 01-5 5 5 5 0 01-5-5V4z"/><path d="M5 5H2v2a3 3 0 003 3V5zm14 0h3v2a3 3 0 01-3 3V5z"/><path d="M10 13h4l.6 3H9.4l.6-3z"/><rect x="7" y="18" width="10" height="3" rx="1"/></svg>
-                    Пройдено уровней: <span id="startMaxLevel">0</span>
-                </span>
-                <span class="badge-row continue-note hidden" id="continueBadge">
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 11-2.6-5.9"/><path d="M20 3v5h-5"/></svg>
-                    Игра начнётся с <span id="startContinueLevel">1</span> уровня
-                </span>
-            </div>
-            <button class="play-btn" id="startBtn"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M8 4l12 8-12 8z"/></svg> ИГРАТЬ</button>
-            <p class="instructions">Тапай или нажимай пробел,<br>чтобы Боб летел!</p>
-        </div>
-
-        <!-- Game Over Screen -->
-        <div id="gameOverScreen" class="hidden">
-            <img src="../app-photos/games/flying_bob_game_over.jpg" alt="Game Over" class="game-over-img" id="gameOverImg">
-            <p class="final-score">Счёт: <span id="finalScore">0</span></p>
-            <p class="best-score"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" style="vertical-align:-3px" aria-hidden="true"><path d="M7 4h10v3a5 5 0 01-5 5 5 5 0 01-5-5V4z"/><path d="M5 5H2v2a3 3 0 003 3V5zm14 0h3v2a3 3 0 01-3 3V5z"/><path d="M10 13h4l.6 3H9.4l.6-3z"/><rect x="7" y="18" width="10" height="3" rx="1"/></svg> Лучший: <span id="bestScore">0</span></p>
-            <p class="best-score" style="font-size: 1rem; color: #DDD;">Уровень: <span id="finalLevel">1</span> · Пройдено уровней: <span id="bestLevel">0</span></p>
-            <button class="play-btn" id="restartBtn"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 11-2.6-5.9"/><path d="M20 3v5h-5"/></svg> ЗАНОВО</button>
-        </div>
+  <main id="gameContainer">
+    <canvas id="gameCanvas" aria-hidden="true"></canvas>
+    <div class="hud" id="hud" hidden>
+      <div class="progress">
+        <progress id="progress" max="10" value="0" aria-label="Препятствия пройдены"></progress>
+        <span id="count">0 / 10</span>
+      </div>
+      <div id="hearts" role="img"></div>
     </div>
+    <p id="flightNotice" role="status" tabindex="-1"></p>
+    <section id="panel" aria-label="Летающий Боб">
+      <h1>Летающий Боб</h1>
+      <p>Помоги Бобу пролететь 10 препятствий. Каждый верный ответ продвигает его вперёд. У тебя 3 жизни.</p>
+      <button type="button" class="action" id="startBtn">Начать полёт</button>
+    </section>
+  </main>
+  <script>
+    (() => {
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      const panel = document.getElementById('panel');
+      const hud = document.getElementById('hud');
+      const counter = document.getElementById('count');
+      const progressBar = document.getElementById('progress');
+      const hearts = document.getElementById('hearts');
+      const goal = 10;
+      const noMotion = matchMedia('(prefers-reduced-motion: reduce)');
+      const gameOrigin = location.protocol === 'file:' ? 'null' : location.origin;
+      const targetOrigin = gameOrigin === 'null' ? '*' : gameOrigin;
+      const bobImg = new Image();
+      const notice = document.getElementById('flightNotice');
+      const scene = document.getElementById('gameContainer');
+      const GROUND_HEIGHT = 80;
+      const pipeWidth = 80;
+      const houseSize = 74;
+      const FRAME_MS = 1000 / 60;
+      const pipeSpeed = 3;
+      const pilot = { x: 0, y: 0, width: 100, height: 75, rotation: 0 };
+      let clouds = [];
+      let pipes = [];
+      let house = null;
+      let skyGradient;
+      let hillsGradient;
+      let groundOffset = 0;
+      let distance = 0;
+      let stride = 0;
+      let cruising = false;
+      let activeQuestion = null;
+      let animationFrame = 0;
 
-    <script>
-        const canvas = document.getElementById('gameCanvas');
-        const ctx = canvas.getContext('2d');
-        const gameContainer = document.getElementById('gameContainer');
-        const scoreDisplay = document.getElementById('score');
-        const levelDisplay = document.getElementById('levelDisplay');
-        const startScreen = document.getElementById('startScreen');
-        const gameOverScreen = document.getElementById('gameOverScreen');
-        const pauseScreen = document.getElementById('pauseScreen');
-        const levelUpScreen = document.getElementById('levelUpScreen');
-        const pauseBtn = document.getElementById('pauseBtn');
-        const muteBtn = document.getElementById('muteBtn');
-        const resumeBtn = document.getElementById('resumeBtn');
-        const continueBtn = document.getElementById('continueBtn');
-        const finalScoreSpan = document.getElementById('finalScore');
-        const bestScoreSpan = document.getElementById('bestScore');
-        const startMaxLevelSpan = document.getElementById('startMaxLevel');
-        const finalLevelSpan = document.getElementById('finalLevel');
-        const bestLevelSpan = document.getElementById('bestLevel');
-        const levelUpNumSpan = document.getElementById('levelUpNum');
-        const levelUpNextSpan = document.getElementById('levelUpNext');
-        const continueBadge = document.getElementById('continueBadge');
-        const startContinueLevelSpan = document.getElementById('startContinueLevel');
-        const coverImg = document.getElementById('coverImg');
-        const gameOverImg = document.getElementById('gameOverImg');
-
-        // ---------- ИКОНКИ (инлайн-SVG: работают без внешних шрифтов и CDN) ----------
-        const ICON_PLAY  = '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M8 4l12 8-12 8z"/></svg>';
-        const ICON_PAUSE = '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>';
-        const ICON_SOUND_ON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h3l4-4v14l-4-4H4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 010 7"/><path d="M18.5 6a8.5 8.5 0 010 12"/></svg>';
-        const ICON_SOUND_OFF = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h3l4-4v14l-4-4H4z" fill="currentColor" stroke="none"/><path d="M16 9l6 6M22 9l-6 6"/></svg>';
-
-        // ---------- АУДИО ----------
-        // Звук самолёта убран полностью: во время полёта тишина.
-        // Остался только короткий звук при переходе на новый уровень.
-        let isMuted = localStorage.getItem('bobMuted') === 'true';
-
-        const levelUpSound = new Audio('../au/ui/new_level_pet.mp3');
-        levelUpSound.volume = 0.9;
-
-        function updateMuteUI() {
-            muteBtn.innerHTML = isMuted ? ICON_SOUND_OFF : ICON_SOUND_ON;
-            levelUpSound.muted = isMuted;
+      const send = (type, fields) => {
+        if (window.parent === window) {
+          panel.innerHTML = '<h2>Открой игру из раздела «Игры» в BeWords</h2>';
+          return;
         }
+        window.parent.postMessage({ type: 'bewords:flying-' + type, ...fields }, targetOrigin);
+      };
 
-        function toggleMute() {
-            isMuted = !isMuted;
-            localStorage.setItem('bobMuted', isMuted);
-            updateMuteUI();
-        }
+      const escapeText = text => String(text).replace(/[&<>]/g, character =>
+        ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[character]);
 
-        function playLevelUpSound() {
-            if (isMuted) return;
-            try {
-                levelUpSound.currentTime = 0;
-                const p = levelUpSound.play();
-                if (p && p.catch) p.catch(() => {});
-            } catch (e) { /* звук не критичен для игры */ }
-        }
+      const soundButton = `<button type="button" class="speaker" aria-label="Озвучить">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M3 9h4l4-4v14l-4-4H3zM15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"></path>
+        </svg>
+      </button>`;
 
-        // Иконки на игровых кнопках: пауза и звук
-        pauseBtn.innerHTML = ICON_PAUSE;
-        updateMuteUI();
+      function setHud(progress, lives) {
+        hud.hidden = false;
+        progressBar.value = progress;
+        counter.textContent = `${progress} / ${goal}`;
+        hearts.setAttribute('aria-label', `Жизни: ${lives} из 3`);
+        hearts.innerHTML = [0, 1, 2].map(n => `<span aria-hidden="true"${n >= lives ? ' class="empty"' : ''}>♥</span>`).join('');
+      }
 
-        // ---------- РАЗМЕРЫ ИГРОВОГО ПОЛЯ ----------
-        const GROUND_HEIGHT = 80;
-        // Фиксированный "кадр" физики: все скорости заданы в расчёте на 60 fps.
-        // Благодаря этому на телефонах с 90/120 Гц игра не ускоряется в 1.5–2 раза.
-        const FPS = 60;
-        const FRAME_MS = 1000 / FPS;
+      function focusHeading() {
+        panel.querySelector('h2')?.focus({ preventScroll: true });
+        panel.querySelector('.speaker')?.addEventListener('click', () => send('audio'));
+      }
 
-        let skyGradient = null;
-        let hillsGradient = null;
+      function start(event) {
+        event.currentTarget.disabled = true;
+        cancelAnimationFrame(animationFrame);
+        distance = groundOffset = 0;
+        cruising = false;
+        notice.textContent = '';
+        initClouds();
+        drawScene();
+        send('start');
+      }
+      document.getElementById('startBtn').onclick = start;
 
-        function clamp(v, min, max) {
-            if (max < min) return min;
-            return v < min ? min : (v > max ? max : v);
-        }
-
-        // ---------- ЛЕТАЮЩИЙ КОТ ----------
-        const bobImg = new Image();
-        bobImg.src = '../app-photos/games/flying_bob.png';
-        bobImg.onerror = () => { bobImg.failed = true; };
-
-        const bob = {
-            x: 50, // Чуть сдвинем влево, чтобы было больше времени на реакцию
-            y: 0,
-            width: 85,
-            height: 85,
-            velocity: 0,
-            gravity: 0.36,        // на кадр 60 fps
-            jump: -6.9,           // подъём за один тап ≈ 66 px
-            rotation: 0,
-            maxFallSpeed: 9.5,
-            flapRotation: -25,
-            rotationDelay: 0
+      function showIntro(data) {
+        panel.hidden = false;
+        notice.textContent = '';
+        setHud(data.progress, data.lives);
+        panel.innerHTML = `
+          <p class="new">Новое слово</p>
+          <div class="word"><h2 tabindex="-1" lang="en">${escapeText(data.english)}</h2>${soundButton}</div>
+          <p>${escapeText(data.translation)}</p>
+          <button type="button" class="action" data-next>Дальше</button>`;
+        focusHeading();
+        panel.querySelector('[data-next]').onclick = event => {
+          event.currentTarget.disabled = true;
+          send('next');
         };
+      }
 
-        // Хитбокс заметно меньше спрайта: столкновения прощаются,
-        // и «game over» не показывается раньше времени.
-        const hitboxMargin = 22;
+      function showQuestion(data) {
+        panel.hidden = false;
+        notice.textContent = '';
+        activeQuestion = data.id;
+        setHud(data.progress, data.lives);
+        panel.innerHTML = `
+          <p>${data.toRussian ? 'Выбери перевод' : 'Выбери слово на английском'}</p>
+          <div class="word">
+            <h2 tabindex="-1" lang="${data.toRussian ? 'en' : 'ru'}">${escapeText(data.prompt)}</h2>
+            ${data.toRussian ? soundButton : ''}
+          </div>
+          <div class="answers">${data.options.map((option, i) =>
+            `<button type="button" data-option="${i}">${escapeText(option)}</button>`).join('')}</div>
+          <p id="feedback" role="status" hidden></p>
+          <button type="button" class="action" data-next hidden>Дальше</button>`;
+        focusHeading();
+        const choices = [...panel.querySelectorAll('[data-option]')];
+        choices.forEach((choice, i) => {
+          choice.onclick = () => {
+            choices.forEach(button => { button.disabled = true; });
+            choice.dataset.chosen = '';
+            send('answer', { id: data.id, option: i });
+          };
+        });
+      }
 
-        // ---------- ТРУБЫ ----------
-        let pipes = [];
-        const pipeWidth = 80;
-        let pipeSpeed = 3;
-        let pipeSpawnTimer = 0;
-        const pipeSpawnInterval = 100; // в кадрах 60 fps (≈1.6 сек между трубами)
-        let lastGapCenter = null;      // центр последнего «прохода» — чтобы трубы не прыгали вверх-вниз
+      function showFinish(data) {
+        notice.textContent = '';
+        panel.hidden = false;
+        panel.innerHTML = `
+          ${data.lives ? '' : '<img class="crash-art" src="../app-photos/games/flying_bob_game_over.jpg" alt="Боб после аварийной посадки">'}
+          <h2 tabindex="-1">${data.lives ? 'Боб долетел до дома!' : 'Жизни закончились'}</h2>
+          <p>Пройдено препятствий: ${data.progress} из ${goal}</p>
+          ${data.lives ? '' : '<p>В следующей попытке будут те же слова.</p>'}
+          <button type="button" class="action" id="startBtn">${data.lives ? 'Новый полёт' : 'Повторить полёт'}</button>`;
+        focusHeading();
+        document.getElementById('startBtn').onclick = start;
+      }
 
-        // ---------- ДОМ ----------
-        let house = null;
-        const houseSize = 74;
-        let landingTimer = 0;
-        let landingTargetY = 0;
-        const landingHoldFrames = 40;
+      function showResult(data) {
+        if (activeQuestion !== data.id) return;
+        activeQuestion = null;
+        if (data.isCorrect) {
+          panel.hidden = true;
+          notice.textContent = data.streak ? `Верно! · Ударный темп: ${data.streak}` : 'Верно!';
+          notice.focus({ preventScroll: true });
+          fly(data.progress, data.ended, () => {
+            setHud(data.progress, data.lives);
+            if (data.ended) showFinish(data);
+            else send('next');
+          });
+          return;
+        }
 
-        // ---------- ОБЛАКА ----------
-        let clouds = [];
+        setHud(data.progress, data.lives);
+        shakePlane();
+        panel.querySelector(`[data-option="${data.correctIndex}"]`).classList.add('correct');
+        panel.querySelector('[data-chosen]')?.classList.add('wrong');
+        const feedback = document.getElementById('feedback');
+        feedback.textContent = 'Минус жизнь. Перевод — ' + data.translation;
+        feedback.hidden = false;
+        const next = panel.querySelector('[data-next]');
+        next.hidden = false;
+        next.textContent = data.ended ? 'Итог полёта' : 'Дальше';
+        next.onclick = () => {
+          next.disabled = true;
+          if (data.ended) showFinish(data);
+          else send('next');
+        };
+        next.focus({ preventScroll: true });
+      }
+
+      window.addEventListener('message', event => {
+        if (event.source !== window.parent || event.origin !== gameOrigin ||
+            event.data?.type !== 'bewords:flying-update') return;
+        const data = event.data;
+        if (data.kind === 'intro') showIntro(data);
+        if (data.kind === 'question') showQuestion(data);
+        if (data.kind === 'answer') showResult(data);
+        if (data.kind === 'empty') {
+          hud.hidden = true;
+          panel.hidden = false;
+          panel.innerHTML = '<h2 tabindex="-1">Для полёта нужны слова</h2><p>Добавь слова в словаре или начни тренировку.</p>';
+          focusHeading();
+        }
+      });
+
+      function shakePlane() {
+        if (noMotion.matches) return;
+        cancelAnimationFrame(animationFrame);
+        const start = performance.now();
+        const duration = 320;
+        const frame = now => {
+          const progress = (now - start) / duration;
+          if (progress >= 1 || noMotion.matches) {
+            drawScene();
+            return;
+          }
+          const shake = Math.sin(progress * Math.PI * 6) * (1 - progress);
+          drawScene(shake * 4, shake * 5);
+          animationFrame = requestAnimationFrame(frame);
+        };
+        animationFrame = requestAnimationFrame(frame);
+      }
+
+      function fly(progress, landing, onFinish) {
+        cancelAnimationFrame(animationFrame);
+        const target = progress + (landing ? .7 : 0);
+        const finish = () => {
+          distance = target;
+          cruising = false;
+          drawScene();
+          onFinish();
+        };
+        if (noMotion.matches) {
+          finish();
+          return;
+        }
+        let last = performance.now();
+        cruising = true;
+        const frame = now => {
+          const dt = Math.min(2.5, (now - last) / FRAME_MS);
+          last = now;
+          const remaining = (target - distance) * stride;
+          const speed = pipeSpeed * Math.min(1, .45 + remaining / 66);
+          const step = Math.min(remaining, speed * dt);
+          distance += step / stride;
+          groundOffset = (groundOffset + step) % 40;
+          for (const cloud of clouds) {
+            cloud.x -= cloud.speed * dt;
+            if (cloud.x + cloud.size < 0) cloud.x = canvas.width + cloud.size;
+          }
+          if (remaining <= step) finish();
+          else {
+            drawScene();
+            animationFrame = requestAnimationFrame(frame);
+          }
+        };
+        animationFrame = requestAnimationFrame(frame);
+      }
 
         function initClouds() {
             clouds = [];
@@ -589,521 +411,6 @@
                     speed: 0.4 + Math.random() * 0.5
                 });
             }
-        }
-
-        let groundOffset = 0;
-
-        // ---------- СОСТОЯНИЕ ИГРЫ ----------
-        // start -> playing -> houseApproach -> landing -> levelUp -> playing ...
-        //                  \-> paused
-        //                  \-> gameOver
-        let gameState = 'start';
-        let score = 0;
-        let level = 1;
-        let pendingLevel = 1;
-        let bestScore = localStorage.getItem('bobBestScore') || 0;
-
-        // ПРОГРЕСС — одно-единственное число: максимальный достигнутый уровень.
-        // Он же является уровнем, с которого начнётся новая игра.
-        // (Раньше это были два разных счётчика: «макс. уровень» обновлялся только
-        //  при проигрыше, а «старт с уровня» — при прохождении, поэтому на старте
-        //  могли показываться разные числа, например «Макс. 11» и «Старт с 13».)
-        let progressLevel = Math.max(
-            parseInt(localStorage.getItem('bobMaxLevel')) || 1,
-            parseInt(localStorage.getItem('bobContinueLevel')) || 1,
-            1
-        );
-        const scorePerLevel = 10;
-
-        // progressLevel — уровень, с которого начнётся игра (чекпоинт).
-        // Пройдено уровней = progressLevel - 1. Держим это в одном месте,
-        // чтобы надписи «пройдено / начнётся с» нигде не расходились.
-        function passedLevels() {
-            return Math.max(0, progressLevel - 1);
-        }
-
-        function updateStartScreenProgress() {
-            startMaxLevelSpan.textContent = passedLevels();
-            startContinueLevelSpan.textContent = progressLevel;
-            if (progressLevel > 1) {
-                continueBadge.classList.remove('hidden');
-            } else {
-                continueBadge.classList.add('hidden');
-            }
-        }
-
-        // Единственная точка сохранения прогресса: оба ключа пишутся одинаково,
-        // чтобы старое значение не «рассинхронизировалось»
-        function saveProgress(lvl) {
-            progressLevel = Math.max(progressLevel, lvl || 1, 1);
-            localStorage.setItem('bobMaxLevel', progressLevel);
-            localStorage.setItem('bobContinueLevel', progressLevel);
-            updateStartScreenProgress();
-        }
-
-        function updateScoreSize() {
-            const digits = String(score).length;
-            let size = canvas.width < 360 ? 26 : (canvas.width < 430 ? 36 : 42);
-            if (digits >= 3) size -= 4;
-            if (digits >= 4) size -= 4;
-            scoreDisplay.style.fontSize = size + 'px';
-        }
-
-        function updateHud() {
-            scoreDisplay.textContent = score;
-            levelDisplay.textContent = 'LVL ' + level;
-            updateScoreSize();
-        }
-
-        // ---------- СЛОЖНОСТЬ (один источник правды) ----------
-        function pipeSpeedForLevel(lvl) {
-            // Рост скорости ограничен: на высоких уровнях игра перестаёт быть «непролезаемой»
-            return Math.min(3 + (lvl - 1) * 0.32, 5.6);
-        }
-
-        function pipeGapForLevel(lvl) {
-            // Высота прохода считается от размера экрана и почти не сужается с уровнем:
-            // проход всегда заметно шире одного прыжка Боба (прыжок ≈ 66 px),
-            // поэтому на любом уровне и любом экране реально пролететь.
-            const base = clamp(canvas.height * 0.44, 235, 310);
-            const shrink = Math.min((lvl - 1) * 3.5, base * 0.13);
-            return base - shrink;
-        }
-
-        // ---------- ГЕНЕРАЦИЯ ПРОХОДОВ ----------
-        function spawnPipe() {
-            const gap = pipeGapForLevel(level);
-            const usable = canvas.height - GROUND_HEIGHT;              // высота игровой зоны
-            const margin = clamp((usable - gap) * 0.35, 40, 90);       // отступ от неба и земли
-            const minCenter = margin + gap / 2;
-            const maxCenter = usable - margin - gap / 2;
-
-            let center;
-            if (lastGapCenter === null) {
-                // Первая труба уровня — всегда в удобной середине
-                center = usable / 2;
-            } else {
-                // ГЛАВНОЕ ИСПРАВЛЕНИЕ: проход не может прыгнуть вверх/вниз дальше,
-                // чем игрок успевает подняться/опуститься между трубами.
-                const maxStep = Math.min(gap * 0.50, canvas.height * 0.20);
-                center = lastGapCenter + (Math.random() * 2 - 1) * maxStep;
-            }
-            center = clamp(center, minCenter, Math.max(minCenter, maxCenter));
-
-            const topHeight = Math.max(20, center - gap / 2);
-            lastGapCenter = center;
-
-            pipes.push({
-                x: canvas.width,
-                topHeight: topHeight,
-                bottomY: topHeight + gap,
-                gap: gap,
-                passed: false
-            });
-        }
-
-        // ---------- РАЗМЕР КАНВАСА / ФОН ----------
-        function resizeCanvas() {
-            const rect = gameContainer.getBoundingClientRect();
-            const w = Math.max(240, Math.round(rect.width));
-            const h = Math.max(320, Math.round(rect.height));
-            if (w === canvas.width && h === canvas.height) return;
-
-            const oldH = canvas.height;
-            canvas.width = w;
-            canvas.height = h;
-
-            // Небо рисуем ровно на всю высоту экрана — обрезов сверху/снизу нет
-            skyGradient = ctx.createLinearGradient(0, 0, 0, h);
-            skyGradient.addColorStop(0, '#87CEEB');
-            skyGradient.addColorStop(0.55, '#AEE1F0');
-            skyGradient.addColorStop(0.8, '#CDEFD6');
-            skyGradient.addColorStop(1, '#90EE90');
-
-            // Мягкие «холмы» у линии земли
-            hillsGradient = ctx.createLinearGradient(0, h - GROUND_HEIGHT - 70, 0, h - GROUND_HEIGHT);
-            hillsGradient.addColorStop(0, '#9BE07A');
-            hillsGradient.addColorStop(1, '#6FCB4E');
-
-            if (clouds.length === 0) initClouds();
-            clouds.forEach(c => {
-                c.x = clamp(c.x, 0, w);
-                c.y = clamp(c.y, 0, h * 0.5);
-            });
-
-            // Если экран изменился прямо во время игры — не даём трубам «сломаться»
-            if (oldH > 0 && oldH !== h) {
-                const k = h / oldH;
-                pipes.forEach(p => { p.topHeight *= k; p.bottomY *= k; p.gap *= k; });
-                if (house) house.y = h - GROUND_HEIGHT - houseSize;
-                if (gameState === 'playing' || gameState === 'houseApproach') {
-                    bob.y = clamp(bob.y, 0, h - GROUND_HEIGHT - bob.height);
-                }
-            }
-        }
-
-        resizeCanvas();
-        updateScoreSize();
-        window.addEventListener('resize', () => { resizeCanvas(); updateScoreSize(); });
-        window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 150));
-        if (window.visualViewport) {
-            window.visualViewport.addEventListener('resize', resizeCanvas);
-        }
-
-        bestScoreSpan.textContent = bestScore;
-        // Нормализуем старые сохранения: два ключа приводятся к одному числу
-        saveProgress(progressLevel);
-
-        // ---------- ЛОГИКА ----------
-        function resetGame() {
-            bob.y = Math.max(0, canvas.height / 2 - bob.height / 2);
-            bob.velocity = 0;
-            bob.rotation = 0;
-            bob.rotationDelay = 0;
-            pipes = [];
-            house = null;
-            lastGapCenter = null;
-            // Начинаем с максимального достигнутого уровня (он же — чекпоинт)
-            level = progressLevel;
-            score = (progressLevel - 1) * scorePerLevel;
-            pipeSpeed = pipeSpeedForLevel(progressLevel);
-            pipeSpawnTimer = 0;
-            updateHud();
-        }
-
-        function jump() {
-            if (gameState === 'playing' || gameState === 'houseApproach') {
-                bob.velocity = bob.jump;
-            }
-        }
-
-        function togglePause() {
-            if (gameState === 'playing') {
-                gameState = 'paused';
-                pauseScreen.classList.remove('hidden');
-                pauseBtn.classList.add('hidden'); // Hide pause button when menu is open
-            } else if (gameState === 'paused') {
-                gameState = 'playing';
-                pauseScreen.classList.add('hidden');
-                pauseBtn.classList.remove('hidden');
-            }
-        }
-
-        function startGame() {
-            resizeCanvas();
-            resetGame();
-            gameState = 'playing';
-            startScreen.classList.add('hidden');
-            gameOverScreen.classList.add('hidden');
-            pauseScreen.classList.add('hidden');
-            levelUpScreen.classList.add('hidden');
-            scoreDisplay.classList.remove('hidden');
-            levelDisplay.classList.remove('hidden');
-            pauseBtn.classList.remove('hidden');
-            muteBtn.classList.remove('hidden');
-        }
-
-        function gameOver() {
-            gameState = 'gameOver';
-            scoreDisplay.classList.add('hidden');
-            levelDisplay.classList.add('hidden');
-            pauseBtn.classList.add('hidden');
-            muteBtn.classList.add('hidden');
-            gameOverScreen.classList.remove('hidden');
-            finalScoreSpan.textContent = score;
-            finalLevelSpan.textContent = level;
-
-            if (score > bestScore) {
-                bestScore = score;
-                localStorage.setItem('bobBestScore', bestScore);
-            }
-            saveProgress(level);
-
-            bestScoreSpan.textContent = bestScore;
-            bestLevelSpan.textContent = passedLevels();
-        }
-
-        // Дом появляется справа и летит навстречу Бобу
-        function startHouseApproach(newLevel) {
-            pendingLevel = newLevel;
-            gameState = 'houseApproach';
-            pauseBtn.classList.add('hidden');
-            lastGapCenter = null; // после нового уровня первая труба снова будет «доброй»
-            house = {
-                x: canvas.width,
-                y: canvas.height - GROUND_HEIGHT - houseSize,
-                width: houseSize,
-                height: houseSize
-            };
-        }
-
-        // Боб плавно "приземляется" на крышу дома
-        function startLanding() {
-            gameState = 'landing';
-            landingTimer = 0;
-            bob.velocity = 0;
-            landingTargetY = house.y - bob.height * 0.62;
-        }
-
-        // Показываем весёлый экран "уровень пройден" (дом остаётся виден на фоне)
-        function showLevelUp(newLevel) {
-            // ВАЖНО: на экране пишем ТОЛЬКО ЧТО ПРОЙДЕННЫЙ уровень (newLevel - 1),
-            // а следующий показываем отдельной строкой. Раньше в заголовок
-            // подставлялся новый уровень, и после 1-го уровня выходило
-            // «Уровень 2 пройден», хотя игрок только что закончил первый.
-            const passedLevel = Math.max(1, newLevel - 1);
-
-            level = newLevel;
-            pipeSpeed = pipeSpeedForLevel(level);
-            levelDisplay.textContent = 'LVL ' + level;
-            gameState = 'levelUp';
-            playLevelUpSound();
-            levelUpNumSpan.textContent = passedLevel;
-            levelUpNextSpan.textContent = newLevel;
-            levelUpScreen.classList.remove('hidden');
-
-            // Достигли нового уровня — сразу же обновляем и рекорд, и чекпоинт
-            // (это теперь одно и то же число)
-            saveProgress(newLevel);
-        }
-
-        function continueAfterLevelUp() {
-            levelUpScreen.classList.add('hidden');
-            pauseBtn.classList.remove('hidden');
-            house = null;
-            lastGapCenter = null;
-            // Небольшая передышка перед новой трубой (в кадрах 60 fps)
-            pipeSpawnTimer = -Math.round(pipeSpawnInterval * 0.45);
-            gameState = 'playing';
-        }
-
-        function updateBobPhysics(dt) {
-            bob.velocity += bob.gravity * dt;
-            if (bob.velocity > bob.maxFallSpeed) {
-                bob.velocity = bob.maxFallSpeed;
-            }
-            bob.y += bob.velocity * dt;
-
-            // Rotation logic
-            if (bob.velocity < 0) {
-                bob.rotation = bob.flapRotation;
-                bob.rotationDelay = 0;
-            } else {
-                bob.rotationDelay += dt;
-                if (bob.rotationDelay > 10) {
-                    bob.rotation += 2 * dt;
-                    if (bob.rotation > 90) bob.rotation = 90;
-                }
-            }
-
-            // Верхняя граница: Боб не улетает за экран (виден игроку всегда)
-            if (bob.y + hitboxMargin < 0) {
-                bob.y = -hitboxMargin;
-                bob.velocity = 0;
-            }
-        }
-
-        function update(dt) {
-            if (gameState === 'paused' || gameState === 'start' || gameState === 'gameOver' || gameState === 'levelUp') {
-                return;
-            }
-
-            const groundY = canvas.height - GROUND_HEIGHT;
-
-            if (gameState === 'playing' || gameState === 'houseApproach') {
-                updateBobPhysics(dt);
-
-                // Землю проверяем по компактному хитбоксу — там же, где столкновения с трубами
-                if (bob.y + bob.height - hitboxMargin > groundY) {
-                    if (gameState === 'playing') {
-                        gameOver();
-                        return;
-                    }
-                    // Полёт к дому — «безопасная» зона: уровень уже заработан,
-                    // поэтому о землю тут не разбиваемся, просто скользим по ней.
-                    bob.y = groundY - bob.height + hitboxMargin;
-                    bob.velocity = 0;
-                }
-            }
-
-            if (gameState === 'playing') {
-                // Spawn pipes
-                pipeSpawnTimer += dt;
-                if (pipeSpawnTimer >= pipeSpawnInterval) {
-                    spawnPipe();
-                    pipeSpawnTimer = 0;
-                }
-
-                // Update pipes
-                for (let i = pipes.length - 1; i >= 0; i--) {
-                    pipes[i].x -= pipeSpeed * dt;
-
-                    // Collision Detection (компактный хитбокс, см. hitboxMargin)
-                    const hitboxX = bob.x + hitboxMargin;
-                    const hitboxY = bob.y + hitboxMargin;
-                    const hitboxW = bob.width - hitboxMargin * 2;
-                    const hitboxH = bob.height - hitboxMargin * 2;
-
-                    if (hitboxX + hitboxW > pipes[i].x && hitboxX < pipes[i].x + pipeWidth) {
-                        if (hitboxY < pipes[i].topHeight || hitboxY + hitboxH > pipes[i].bottomY) {
-                            gameOver();
-                            return;
-                        }
-                    }
-
-                    // Score
-                    if (!pipes[i].passed && pipes[i].x + pipeWidth < bob.x) {
-                        pipes[i].passed = true;
-                        score++;
-                        scoreDisplay.textContent = score;
-                        updateScoreSize();
-
-                        // Level Logic — каждые scorePerLevel очков Боб летит к дому
-                        const newLevel = Math.floor(score / scorePerLevel) + 1;
-                        if (newLevel > level) {
-                            startHouseApproach(newLevel);
-                            break; // дальше обрабатываем трубы уже в режиме "полёт к дому"
-                        }
-                    }
-
-                    // Remove off-screen pipes
-                    if (pipes[i].x + pipeWidth < 0) {
-                        pipes.splice(i, 1);
-                    }
-                }
-            } else if (gameState === 'houseApproach') {
-                // Оставшиеся трубы просто доезжают и исчезают — без столкновений,
-                // это "безопасная зона" на пути к дому
-                for (let i = pipes.length - 1; i >= 0; i--) {
-                    pipes[i].x -= pipeSpeed * dt;
-                    if (pipes[i].x + pipeWidth < 0) {
-                        pipes.splice(i, 1);
-                    }
-                }
-
-                house.x -= pipeSpeed * dt;
-                const targetX = bob.x - (house.width - bob.width) / 2;
-                if (house.x <= targetX) {
-                    house.x = targetX;
-                    startLanding();
-                }
-            } else if (gameState === 'landing') {
-                landingTimer += dt;
-                bob.y += (landingTargetY - bob.y) * 0.18 * dt;
-                bob.rotation *= Math.pow(0.85, dt);
-
-                if (landingTimer > landingHoldFrames) {
-                    bob.y = landingTargetY;
-                    bob.rotation = 0;
-                    showLevelUp(pendingLevel);
-                }
-            }
-
-            // Update ground offset
-            groundOffset = (groundOffset + pipeSpeed * dt) % 40;
-
-            // Update clouds
-            clouds.forEach(cloud => {
-                cloud.x -= cloud.speed * dt;
-                if (cloud.x + cloud.size < 0) {
-                    cloud.x = canvas.width + cloud.size;
-                    cloud.y = Math.random() * canvas.height * 0.4;
-                }
-            });
-        }
-
-        // ---------- РИСОВАНИЕ ----------
-        // Запасной кот: рисуем сами, если картинка flying_bob.png недоступна
-        function drawCatShape(g, cx, cy, size, rotation, mood) {
-            const s = size / 120;
-            g.save();
-            g.translate(cx, cy);
-            g.rotate(rotation || 0);
-            g.scale(s, s);
-            g.lineJoin = 'round';
-            g.lineCap = 'round';
-            g.strokeStyle = '#c9761f';
-            g.lineWidth = 3;
-
-            const happy = mood !== 'sad';
-
-            // Крылья
-            g.fillStyle = '#fff6cf';
-            g.beginPath();
-            g.moveTo(22, 62); g.bezierCurveTo(2, 48, 6, 22, 22, 28); g.bezierCurveTo(34, 33, 42, 50, 44, 64); g.closePath(); g.fill(); g.stroke();
-            g.beginPath();
-            g.moveTo(98, 62); g.bezierCurveTo(118, 48, 114, 22, 98, 28); g.bezierCurveTo(86, 33, 78, 50, 76, 64); g.closePath(); g.fill(); g.stroke();
-
-            // Хвост
-            g.fillStyle = '#f7a94e';
-            g.beginPath();
-            g.moveTo(30, 84); g.bezierCurveTo(8, 92, 10, 108, 22, 108); g.bezierCurveTo(32, 108, 38, 96, 42, 90); g.closePath(); g.fill(); g.stroke();
-
-            // Тело
-            g.fillStyle = '#f7a94e';
-            g.beginPath(); g.ellipse(60, 72, 29, 26, 0, 0, Math.PI * 2); g.fill(); g.stroke();
-
-            // Уши
-            g.fillStyle = '#f7a94e';
-            g.beginPath(); g.moveTo(34, 46); g.lineTo(30, 20); g.lineTo(53, 35); g.closePath(); g.fill(); g.stroke();
-            g.beginPath(); g.moveTo(86, 46); g.lineTo(90, 20); g.lineTo(67, 35); g.closePath(); g.fill(); g.stroke();
-
-            // Голова
-            g.fillStyle = '#ffc266';
-            g.beginPath(); g.arc(60, 52, 25, 0, Math.PI * 2); g.fill(); g.stroke();
-
-            // Полоски
-            g.strokeStyle = '#e58a2b';
-            g.lineWidth = 5;
-            g.beginPath(); g.moveTo(45, 36); g.lineTo(51, 44); g.stroke();
-            g.beginPath(); g.moveTo(75, 36); g.lineTo(69, 44); g.stroke();
-
-            // Глаза
-            g.strokeStyle = '#3a2a17';
-            g.lineWidth = 3.5;
-            g.fillStyle = '#3a2a17';
-            if (happy) {
-                g.beginPath(); g.arc(50, 51, 4.6, 0, Math.PI * 2); g.fill();
-                g.beginPath(); g.arc(70, 51, 4.6, 0, Math.PI * 2); g.fill();
-                g.fillStyle = '#ffffff';
-                g.beginPath(); g.arc(51.6, 49.4, 1.6, 0, Math.PI * 2); g.fill();
-                g.beginPath(); g.arc(71.6, 49.4, 1.6, 0, Math.PI * 2); g.fill();
-            } else {
-                g.beginPath(); g.moveTo(45, 47); g.lineTo(55, 55); g.moveTo(55, 47); g.lineTo(45, 55); g.stroke();
-                g.beginPath(); g.moveTo(65, 47); g.lineTo(75, 55); g.moveTo(75, 47); g.lineTo(65, 55); g.stroke();
-            }
-
-            // Нос и рот
-            g.fillStyle = '#f2726f';
-            g.beginPath(); g.moveTo(60, 58); g.lineTo(55, 63); g.lineTo(65, 63); g.closePath(); g.fill();
-            g.strokeStyle = '#c9761f';
-            g.lineWidth = 2.5;
-            g.beginPath();
-            if (happy) { g.arc(55, 64, 5, 0, Math.PI); g.arc(65, 64, 5, 0, Math.PI); }
-            else { g.arc(55, 70, 5, Math.PI, Math.PI * 2); g.arc(65, 70, 5, Math.PI, Math.PI * 2); }
-            g.stroke();
-
-            // Усы
-            g.strokeStyle = '#8a5a20';
-            g.lineWidth = 2;
-            g.beginPath();
-            g.moveTo(38, 56); g.lineTo(24, 53);
-            g.moveTo(38, 61); g.lineTo(25, 63);
-            g.moveTo(82, 56); g.lineTo(96, 53);
-            g.moveTo(82, 61); g.lineTo(95, 63);
-            g.stroke();
-
-            g.restore();
-        }
-
-        function drawCloud(x, y, size) {
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-            ctx.beginPath();
-            ctx.arc(x, y, size * 0.5, 0, Math.PI * 2);
-            ctx.arc(x + size * 0.4, y - size * 0.2, size * 0.4, 0, Math.PI * 2);
-            ctx.arc(x + size * 0.8, y, size * 0.45, 0, Math.PI * 2);
-            ctx.arc(x + size * 0.4, y + size * 0.15, size * 0.35, 0, Math.PI * 2);
-            ctx.fill();
         }
 
         function drawPipe(x, topHeight, bottomY) {
@@ -1135,68 +442,153 @@
             ctx.strokeRect(x - 5, bottomY, pipeWidth + 10, 30);
         }
 
-        // Векторный домик: не зависит от эмодзи-шрифтов и всегда выглядит одинаково
-        function drawHouseShape(g, x, y, w, h) {
-            const roofH = h * 0.44;
-            g.save();
+      function drawCatShape(g, cx, cy, size, rotation, mood) {
+          const s = size / 120;
+          g.save();
+          g.translate(cx, cy);
+          g.rotate(rotation || 0);
+          g.scale(s, s);
+          g.lineJoin = 'round';
+          g.lineCap = 'round';
+          g.strokeStyle = '#c9761f';
+          g.lineWidth = 3;
 
-            // Тень
-            g.fillStyle = 'rgba(0,0,0,0.15)';
-            g.beginPath();
-            g.ellipse(x + w / 2, y + h + 4, w * 0.52, h * 0.06, 0, 0, Math.PI * 2);
-            g.fill();
+          const happy = mood !== 'sad';
 
-            // Стены
-            g.fillStyle = '#FFE0B2';
-            g.fillRect(x + w * 0.08, y + roofH * 0.7, w * 0.84, h - roofH * 0.7);
-            g.strokeStyle = '#B4651A';
-            g.lineWidth = 3;
-            g.strokeRect(x + w * 0.08, y + roofH * 0.7, w * 0.84, h - roofH * 0.7);
+          // Крылья
+          g.fillStyle = '#fff6cf';
+          g.beginPath();
+          g.moveTo(22, 62); g.bezierCurveTo(2, 48, 6, 22, 22, 28); g.bezierCurveTo(34, 33, 42, 50, 44, 64); g.closePath(); g.fill(); g.stroke();
+          g.beginPath();
+          g.moveTo(98, 62); g.bezierCurveTo(118, 48, 114, 22, 98, 28); g.bezierCurveTo(86, 33, 78, 50, 76, 64); g.closePath(); g.fill(); g.stroke();
 
-            // Крыша
-            g.fillStyle = '#E2574C';
-            g.beginPath();
-            g.moveTo(x + w / 2, y);
-            g.lineTo(x + w, y + roofH);
-            g.lineTo(x, y + roofH);
-            g.closePath();
-            g.fill();
-            g.strokeStyle = '#A83228';
-            g.stroke();
+          // Хвост
+          g.fillStyle = '#f7a94e';
+          g.beginPath();
+          g.moveTo(30, 84); g.bezierCurveTo(8, 92, 10, 108, 22, 108); g.bezierCurveTo(32, 108, 38, 96, 42, 90); g.closePath(); g.fill(); g.stroke();
 
-            // Труба
-            g.fillStyle = '#C1443A';
-            g.fillRect(x + w * 0.68, y + roofH * 0.18, w * 0.13, roofH * 0.42);
-            g.strokeStyle = '#A83228';
-            g.strokeRect(x + w * 0.68, y + roofH * 0.18, w * 0.13, roofH * 0.42);
+          // Тело
+          g.fillStyle = '#f7a94e';
+          g.beginPath(); g.ellipse(60, 72, 29, 26, 0, 0, Math.PI * 2); g.fill(); g.stroke();
 
-            // Дверь
-            g.fillStyle = '#8B5A2B';
-            g.fillRect(x + w * 0.42, y + h - h * 0.42, w * 0.18, h * 0.42);
-            g.strokeStyle = '#5E3A16';
-            g.lineWidth = 2.5;
-            g.strokeRect(x + w * 0.42, y + h - h * 0.42, w * 0.18, h * 0.42);
-            g.fillStyle = '#FFD700';
-            g.beginPath();
-            g.arc(x + w * 0.565, y + h - h * 0.2, 2.4, 0, Math.PI * 2);
-            g.fill();
+          // Уши
+          g.fillStyle = '#f7a94e';
+          g.beginPath(); g.moveTo(34, 46); g.lineTo(30, 20); g.lineTo(53, 35); g.closePath(); g.fill(); g.stroke();
+          g.beginPath(); g.moveTo(86, 46); g.lineTo(90, 20); g.lineTo(67, 35); g.closePath(); g.fill(); g.stroke();
 
-            // Окно
-            g.fillStyle = '#AFE4FF';
-            g.fillRect(x + w * 0.17, y + h - h * 0.44, w * 0.17, h * 0.18);
-            g.strokeStyle = '#4A86A8';
-            g.strokeRect(x + w * 0.17, y + h - h * 0.44, w * 0.17, h * 0.18);
+          // Голова
+          g.fillStyle = '#ffc266';
+          g.beginPath(); g.arc(60, 52, 25, 0, Math.PI * 2); g.fill(); g.stroke();
 
-            g.restore();
-        }
+          // Полоски
+          g.strokeStyle = '#e58a2b';
+          g.lineWidth = 5;
+          g.beginPath(); g.moveTo(45, 36); g.lineTo(51, 44); g.stroke();
+          g.beginPath(); g.moveTo(75, 36); g.lineTo(69, 44); g.stroke();
 
-        // Физический дом в игровом мире — Боб реально долетает до него и садится на крышу
-        function drawHouse() {
-            if (!house) return;
-            drawHouseShape(ctx, house.x, house.y, house.width, house.height);
-        }
+          // Глаза
+          g.strokeStyle = '#3a2a17';
+          g.lineWidth = 3.5;
+          g.fillStyle = '#3a2a17';
+          if (happy) {
+              g.beginPath(); g.arc(50, 51, 4.6, 0, Math.PI * 2); g.fill();
+              g.beginPath(); g.arc(70, 51, 4.6, 0, Math.PI * 2); g.fill();
+              g.fillStyle = '#ffffff';
+              g.beginPath(); g.arc(51.6, 49.4, 1.6, 0, Math.PI * 2); g.fill();
+              g.beginPath(); g.arc(71.6, 49.4, 1.6, 0, Math.PI * 2); g.fill();
+          } else {
+              g.beginPath(); g.moveTo(45, 47); g.lineTo(55, 55); g.moveTo(55, 47); g.lineTo(45, 55); g.stroke();
+              g.beginPath(); g.moveTo(65, 47); g.lineTo(75, 55); g.moveTo(75, 47); g.lineTo(65, 55); g.stroke();
+          }
 
-        function draw() {
+          // Нос и рот
+          g.fillStyle = '#f2726f';
+          g.beginPath(); g.moveTo(60, 58); g.lineTo(55, 63); g.lineTo(65, 63); g.closePath(); g.fill();
+          g.strokeStyle = '#c9761f';
+          g.lineWidth = 2.5;
+          g.beginPath();
+          if (happy) { g.arc(55, 64, 5, 0, Math.PI); g.arc(65, 64, 5, 0, Math.PI); }
+          else { g.arc(55, 70, 5, Math.PI, Math.PI * 2); g.arc(65, 70, 5, Math.PI, Math.PI * 2); }
+          g.stroke();
+
+          // Усы
+          g.strokeStyle = '#8a5a20';
+          g.lineWidth = 2;
+          g.beginPath();
+          g.moveTo(38, 56); g.lineTo(24, 53);
+          g.moveTo(38, 61); g.lineTo(25, 63);
+          g.moveTo(82, 56); g.lineTo(96, 53);
+          g.moveTo(82, 61); g.lineTo(95, 63);
+          g.stroke();
+
+          g.restore();
+      }
+
+      function drawCloud(x, y, size) {
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+          ctx.beginPath();
+          ctx.arc(x, y, size * 0.5, 0, Math.PI * 2);
+          ctx.arc(x + size * 0.4, y - size * 0.2, size * 0.4, 0, Math.PI * 2);
+          ctx.arc(x + size * 0.8, y, size * 0.45, 0, Math.PI * 2);
+          ctx.arc(x + size * 0.4, y + size * 0.15, size * 0.35, 0, Math.PI * 2);
+          ctx.fill();
+      }
+
+      function drawHouseShape(g, x, y, w, h) {
+          const roofH = h * 0.44;
+          g.save();
+
+          // Тень
+          g.fillStyle = 'rgba(0,0,0,0.15)';
+          g.beginPath();
+          g.ellipse(x + w / 2, y + h + 4, w * 0.52, h * 0.06, 0, 0, Math.PI * 2);
+          g.fill();
+
+          // Стены
+          g.fillStyle = '#FFE0B2';
+          g.fillRect(x + w * 0.08, y + roofH * 0.7, w * 0.84, h - roofH * 0.7);
+          g.strokeStyle = '#B4651A';
+          g.lineWidth = 3;
+          g.strokeRect(x + w * 0.08, y + roofH * 0.7, w * 0.84, h - roofH * 0.7);
+
+          // Крыша
+          g.fillStyle = '#E2574C';
+          g.beginPath();
+          g.moveTo(x + w / 2, y);
+          g.lineTo(x + w, y + roofH);
+          g.lineTo(x, y + roofH);
+          g.closePath();
+          g.fill();
+          g.strokeStyle = '#A83228';
+          g.stroke();
+
+          // Труба
+          g.fillStyle = '#C1443A';
+          g.fillRect(x + w * 0.68, y + roofH * 0.18, w * 0.13, roofH * 0.42);
+          g.strokeStyle = '#A83228';
+          g.strokeRect(x + w * 0.68, y + roofH * 0.18, w * 0.13, roofH * 0.42);
+
+          // Дверь
+          g.fillStyle = '#8B5A2B';
+          g.fillRect(x + w * 0.42, y + h - h * 0.42, w * 0.18, h * 0.42);
+          g.strokeStyle = '#5E3A16';
+          g.lineWidth = 2.5;
+          g.strokeRect(x + w * 0.42, y + h - h * 0.42, w * 0.18, h * 0.42);
+          g.fillStyle = '#FFD700';
+          g.beginPath();
+          g.arc(x + w * 0.565, y + h - h * 0.2, 2.4, 0, Math.PI * 2);
+          g.fill();
+
+          // Окно
+          g.fillStyle = '#AFE4FF';
+          g.fillRect(x + w * 0.17, y + h - h * 0.44, w * 0.17, h * 0.18);
+          g.strokeStyle = '#4A86A8';
+          g.strokeRect(x + w * 0.17, y + h - h * 0.44, w * 0.17, h * 0.18);
+
+          g.restore();
+      }
+
+        function paintScene() {
             // Clear canvas
             ctx.clearRect(0, 0, canvas.width, canvas.height);
 
@@ -1247,8 +639,7 @@
                 drawPipe(pipe.x, pipe.topHeight, pipe.bottomY);
             });
 
-            // Draw house (виден и во время levelUp — Боб сидит на крыше под оверлеем)
-            drawHouse();
+            if (house) drawHouseShape(ctx, house.x, house.y, house.width, house.height);
 
             // Draw ground
             ctx.fillStyle = '#8B4513';
@@ -1266,152 +657,74 @@
 
             // Draw Bob
             ctx.save();
-            ctx.translate(bob.x + bob.width / 2, bob.y + bob.height / 2);
-            ctx.rotate(bob.rotation * Math.PI / 180);
+            ctx.translate(pilot.x + pilot.width / 2, pilot.y + pilot.height / 2);
+            ctx.rotate(pilot.rotation * Math.PI / 180);
 
             if (bobImg.complete && bobImg.naturalWidth > 0) {
-                ctx.drawImage(bobImg, -bob.width / 2, -bob.height / 2, bob.width, bob.height);
+                ctx.drawImage(bobImg, 824, 696, 815, 607, -pilot.width / 2, -pilot.height / 2, pilot.width, pilot.height);
             } else {
                 // Запасной вариант, если картинка ещё не загрузилась или недоступна
-                drawCatShape(ctx, 0, 0, bob.width * 1.25, 0, 'happy');
+                drawCatShape(ctx, 0, 0, pilot.width, 0, 'happy');
             }
             ctx.restore();
         }
 
-        // ---------- ЦИКЛ ----------
-        let lastTime = 0;
+      function drawScene(offsetY = 0, tilt = 0) {
+        const { width, height } = canvas;
+        if (!width || !height) return;
+        const ground = height - GROUND_HEIGHT;
+        const runway = Math.min(130, stride * .52);
+        pilot.x = Math.min(56, width * .15);
+        const cruiseY = ground * .37 - pilot.height / 2;
+        const landingY = ground - houseSize - pilot.height * .72;
+        const approach = Math.min(1, Math.max(0, (distance - 10.1) / .6));
+        const easing = approach * approach * (3 - 2 * approach);
+        pilot.y = cruiseY + (landingY - cruiseY) * easing + offsetY;
+        pilot.rotation = cruising ? Math.sin(distance * 5) * 1.6 : tilt;
 
-        function gameLoop(now) {
-            if (!lastTime) lastTime = now;
-            let dt = (now - lastTime) / FRAME_MS; // шаг в "кадрах 60 fps"
-            lastTime = now;
-            if (!isFinite(dt) || dt <= 0) dt = 1;
-            // Ограничиваем шаг: после сворачивания вкладки игра не «телепортирует» Боба
-            dt = Math.min(dt, 2.5);
-
-            resizeCanvas();
-            update(dt);
-            draw();
-            requestAnimationFrame(gameLoop);
+        const gap = Math.min(310, Math.max(120, ground * .47));
+        pipes = [];
+        for (let i = 1; i <= goal; i++) {
+          const x = pilot.x + (i - distance) * stride - runway;
+          if (x + pipeWidth + 5 < 0 || x - 5 > width) continue;
+          const center = ground * .37 + Math.sin(i * 1.7) * Math.min(28, gap * .1);
+          const top = Math.max(30, center - gap / 2);
+          pipes.push({ x, topHeight: top, bottomY: Math.min(ground - 28, top + gap) });
         }
+        house = distance >= goal - .8 ? {
+          x: pilot.x + (pilot.width - houseSize) / 2 + (goal + .7 - distance) * stride,
+          y: ground - houseSize, width: houseSize, height: houseSize
+        } : null;
+        paintScene();
+      }
 
-        // ---------- ОБЛОЖКИ (если картинок из приложения нет — рисуем свои) ----------
-        function makeCoverDataURL(sad) {
-            const c = document.createElement('canvas');
-            c.width = 560;
-            c.height = 700;
-            const g = c.getContext('2d');
-
-            const sky = g.createLinearGradient(0, 0, 0, 700);
-            if (sad) {
-                sky.addColorStop(0, '#2b3a55');
-                sky.addColorStop(1, '#5b6f8c');
-            } else {
-                sky.addColorStop(0, '#6fc4ec');
-                sky.addColorStop(0.6, '#aee1f0');
-                sky.addColorStop(1, '#cdeed6');
-            }
-            g.fillStyle = sky;
-            g.fillRect(0, 0, 560, 700);
-
-            if (!sad) {
-                g.fillStyle = 'rgba(255,243,176,0.9)';
-                g.beginPath(); g.arc(430, 130, 70, 0, Math.PI * 2); g.fill();
-            }
-
-            g.fillStyle = 'rgba(255,255,255,0.85)';
-            [[120, 180, 90], [400, 260, 70], [220, 340, 60]].forEach(([x, y, s]) => {
-                g.beginPath();
-                g.arc(x, y, s * 0.5, 0, Math.PI * 2);
-                g.arc(x + s * 0.4, y - s * 0.2, s * 0.4, 0, Math.PI * 2);
-                g.arc(x + s * 0.8, y, s * 0.45, 0, Math.PI * 2);
-                g.arc(x + s * 0.4, y + s * 0.15, s * 0.35, 0, Math.PI * 2);
-                g.fill();
-            });
-
-            g.fillStyle = sad ? '#2f4a2c' : '#6FCB4E';
-            g.beginPath();
-            g.moveTo(0, 560);
-            g.quadraticCurveTo(140, 500, 280, 560);
-            g.quadraticCurveTo(420, 620, 560, 540);
-            g.lineTo(560, 700);
-            g.lineTo(0, 700);
-            g.closePath();
-            g.fill();
-
-            drawCatShape(g, 268, 392, 380, -0.06, sad ? 'sad' : 'happy');
-
-            return c.toDataURL('image/png');
+      function resize() {
+        canvas.width = canvas.clientWidth;
+        canvas.height = canvas.clientHeight;
+        stride = Math.max(226, Math.min(313, canvas.width * .74));
+        pilot.width = Math.min(108, Math.max(72, canvas.height * .205));
+        pilot.height = pilot.width * 607 / 815;
+        skyGradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+        skyGradient.addColorStop(0, '#87CEEB');
+        skyGradient.addColorStop(.55, '#AEE1F0');
+        skyGradient.addColorStop(.8, '#CDEFD6');
+        skyGradient.addColorStop(1, '#90EE90');
+        hillsGradient = ctx.createLinearGradient(0, canvas.height - GROUND_HEIGHT - 70, 0, canvas.height - GROUND_HEIGHT);
+        hillsGradient.addColorStop(0, '#9BE07A');
+        hillsGradient.addColorStop(1, '#6FCB4E');
+        if (!clouds.length) initClouds();
+        drawScene();
+      }
+      bobImg.onload = () => drawScene();
+      bobImg.src = '../app-photos/games/flying_bob.png';
+      new ResizeObserver(resize).observe(scene);
+      resize();
+      try {
+        if (window.parent !== window && window.parent.document.documentElement.dataset.theme === 'dark') {
+          document.body.dataset.theme = 'dark';
         }
-
-        function applyFallbackImage(img, sad) {
-            if (img.dataset.fallbackDone) return;
-            img.dataset.fallbackDone = '1';
-            img.src = makeCoverDataURL(sad);
-        }
-        coverImg.addEventListener('error', () => applyFallbackImage(coverImg, false));
-        gameOverImg.addEventListener('error', () => applyFallbackImage(gameOverImg, true));
-        // Если картинка не загрузилась ещё до того, как мы повесили обработчик
-        if (coverImg.complete && coverImg.naturalWidth === 0) applyFallbackImage(coverImg, false);
-        if (gameOverImg.complete && gameOverImg.naturalWidth === 0) applyFallbackImage(gameOverImg, true);
-
-        // ---------- ПАРАМЕТРЫ ПРЯМО В КАДРЕ ----------
-        // Позволяет проверить генерацию уровней: ?level=12
-        const urlLevel = parseInt(new URLSearchParams(location.search).get('level'));
-        if (urlLevel > 1) {
-            saveProgress(urlLevel);
-        }
-
-        // Event listeners
-        document.getElementById('startBtn').addEventListener('click', startGame);
-        document.getElementById('restartBtn').addEventListener('click', startGame);
-        pauseBtn.addEventListener('click', (e) => {
-            e.stopPropagation(); // Prevent click from propagating to canvas
-            togglePause();
-        });
-        resumeBtn.addEventListener('click', togglePause);
-        muteBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            toggleMute();
-        });
-        continueBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            continueAfterLevelUp();
-        });
-
-        // Touch and click controls
-        function onTap(e) {
-            if (e && e.cancelable) e.preventDefault();
-            if (gameState === 'playing' || gameState === 'houseApproach') jump();
-        }
-        if (window.PointerEvent) {
-            canvas.addEventListener('pointerdown', onTap);
-        } else {
-            canvas.addEventListener('touchstart', onTap, { passive: false });
-            canvas.addEventListener('mousedown', onTap);
-        }
-        // Двойной тап не должен приближать/скроллить страницу
-        document.addEventListener('gesturestart', (e) => e.preventDefault());
-
-        // Keyboard controls
-        document.addEventListener('keydown', (e) => {
-            if (e.code === 'Space' || e.code === 'ArrowUp') {
-                e.preventDefault();
-                if (gameState === 'start') startGame();
-                else if (gameState === 'playing' || gameState === 'houseApproach') jump();
-                else if (gameState === 'gameOver') startGame();
-                else if (gameState === 'levelUp') continueAfterLevelUp();
-            }
-            if (e.code === 'Escape' || e.code === 'KeyP') {
-                if (gameState === 'playing' || gameState === 'paused') {
-                    togglePause();
-                }
-            }
-        });
-
-        // Initialize
-        resetGame();
-        requestAnimationFrame(gameLoop);
-    </script>
+      } catch (_) {}
+    })();
+  </script>
 </body>
 </html>

@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
 <title>Bewords 2048</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="../fonts/fontawesome/css/all.min.css">
 <style>
   /* ---------- ПЕРЕМЕННЫЕ (весенняя тема — синий основной) ---------- */
   :root {
@@ -424,7 +424,30 @@
     font-size: 18px;
     color: var(--primary-color);
   }
+  body {
+    --quiz-surface: var(--bg-primary);
+    --quiz-ink: var(--text-primary);
+    --quiz-edge: var(--bg-tertiary);
+    --quiz-accent: #187fae;
+    --quiz-shadow: #0e628b;
+  }
+
+  #tile-goal {
+    margin: -8px 0;
+    color: var(--text-secondary);
+    font-size: .9rem;
+    font-weight: 800;
+  }
+
+  #milestoneOv {
+    background: rgb(255 255 255 / 92%);
+  }
+
+  #milestoneOv h2 { margin: 0; font-size: clamp(1.3rem, 5vw, 2rem); }
+  #milestoneOv p { margin: 10px 0 16px; }
+  .controls :disabled { opacity: .6; cursor: default; }
 </style>
+<link rel="stylesheet" href="level-quiz.css">
 </head>
 <body>
 
@@ -462,6 +485,7 @@
     </select>
   </div>
 
+  <p id="tile-goal" aria-live="polite"></p>
   <div class="board" id="board" style="--size:4">
     <div class="grid-container" id="grid"></div>
     <div class="tile-container" id="tiles"></div>
@@ -478,6 +502,12 @@
         <span>Старт</span>
       </button>
     </div>
+
+    <section class="overlay" id="milestoneOv" aria-labelledby="milestoneTitle">
+      <h2 id="milestoneTitle" tabindex="-1"></h2>
+      <p id="milestoneHint"></p>
+      <button type="button" id="milestoneQuiz" aria-describedby="milestoneHint">Пройти квиз</button>
+    </section>
 
     <!-- ПОБЕДА -->
     <div class="overlay" id="winOv">
@@ -518,6 +548,7 @@
   </div>
 </div>
 
+<script src="level-quiz.js"></script>
 <script>
 (() => {
   const D = document;
@@ -528,26 +559,43 @@
     score: D.getElementById('score'),
     best:  D.getElementById('best'),
     start: D.getElementById('startScreen'),
+    milestone: D.getElementById('milestoneOv'),
+    milestoneTitle: D.getElementById('milestoneTitle'),
+    milestoneHint: D.getElementById('milestoneHint'),
+    goal: D.getElementById('tile-goal'),
     win:   D.getElementById('winOv'),
     lose:  D.getElementById('loseOv')
   };
+
+  const levelGoals = [128, 256, 512, 1024, 2048];
+  const runKey = 'bewords-2048-run';
+  const sizeSelector = D.getElementById('sizeSel');
+  const newGameButton = D.getElementById('newGameBtn');
+  const undoButton = D.getElementById('undoBtn');
+  let gameLevel = 1;
 
   let config = {
     size: 4,
     best: parseInt(localStorage.getItem('bewords-2048-best') || '0')
   };
   
-  let state = {
-    tiles: [],
-    score: 0,
-    history: [],
-    isPlaying: false,
-    won: false,
-    over: false,
-    lock: false
-  };
+  let state = freshBoard();
+
+  function freshBoard(isPlaying = false) {
+    return {
+      tiles: [], score: 0, history: [], isPlaying,
+      won: false, winOpen: false, gate: false, over: false, lock: false
+    };
+  }
 
   let idSeq = 1;
+  let roundReported = false;
+
+  function reportRound() {
+    if (roundReported) return;
+    roundReported = true;
+    if (window.parent !== window) window.parent.postMessage('bewords:game-completed', location.origin === 'null' ? '*' : location.origin);
+  }
 
   els.best.textContent = config.best;
 
@@ -562,15 +610,10 @@
   }
 
   function startGame() {
-    state = {
-      tiles: [],
-      score: 0,
-      history: [],
-      isPlaying: true,
-      won: false,
-      over: false,
-      lock: false
-    };
+    if (state.gate) return;
+    if (window.parent !== window) window.parent.postMessage('bewords:game-started', location.origin === 'null' ? '*' : location.origin);
+    roundReported = false;
+    state = freshBoard(true);
     els.score.textContent = '0';
     els.tiles.innerHTML = '';
     els.win.classList.remove('show');
@@ -581,6 +624,68 @@
     addRandomTile();
     saveState();
     render();
+    showProgress();
+    persistRun();
+  }
+
+  function persistRun() {
+    try {
+      localStorage.setItem(runKey, JSON.stringify({
+        state, gameLevel, size: config.size, idSeq, roundReported
+      }));
+    } catch (_) {
+      // The active board still works when storage is unavailable.
+    }
+  }
+
+  function restoreRun() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(runKey));
+      if (!Array.isArray(saved?.state?.tiles) || ![3, 4, 5, 6].includes(saved.size)) return;
+      config.size = saved.size;
+      sizeSelector.value = String(config.size);
+      gameLevel = Math.max(1, Math.min(levelGoals.length, saved.gameLevel || 1));
+      idSeq = saved.idSeq || 1;
+      roundReported = saved.roundReported === true;
+      state = { ...freshBoard(), ...saved.state, lock: false };
+      els.score.textContent = state.score;
+      els.start.classList.toggle('show', !state.isPlaying);
+    } catch (_) {
+      // A damaged saved board leaves the start screen available.
+    }
+  }
+
+  function showProgress() {
+    const target = levelGoals[gameLevel - 1];
+    els.goal.textContent = state.won
+      ? `Уровень ${gameLevel} · Цель достигнута`
+      : `Уровень ${gameLevel} · Собери ${target}`;
+    els.milestone.classList.toggle('show', state.gate);
+    els.win.classList.toggle('show', state.winOpen);
+    els.lose.classList.toggle('show', state.over);
+    for (const control of [sizeSelector, newGameButton, undoButton]) control.disabled = state.gate;
+
+    if (state.gate) {
+      els.milestoneTitle.textContent = `Плитка ${target} собрана!`;
+      els.milestoneHint.textContent = `Закрепи 3 слова, чтобы открыть уровень ${gameLevel + 1}.`;
+      els.milestoneTitle.focus({ preventScroll: true });
+    }
+  }
+
+  function checkProgress() {
+    if (state.tiles.some(tile => tile.val >= levelGoals[gameLevel - 1])) {
+      if (gameLevel < levelGoals.length) {
+        state.gate = true;
+        return;
+      }
+      if (!state.won) {
+        state.won = true;
+        state.winOpen = true;
+        reportRound();
+        return;
+      }
+    }
+    checkOver();
   }
 
   function getPos(x, y) {
@@ -660,7 +765,7 @@
   }
 
   function undo() {
-    if(!state.isPlaying || state.history.length <= 1) return;
+    if(!state.isPlaying || state.lock || state.gate || state.history.length <= 1) return;
     state.history.pop();
     const prev = state.history[state.history.length - 1];
     state.tiles = JSON.parse(JSON.stringify(prev.tiles));
@@ -668,13 +773,14 @@
     els.score.textContent = state.score;
     state.over = false;
     state.won = false;
-    els.lose.classList.remove('show');
-    els.win.classList.remove('show');
+    state.winOpen = false;
+    showProgress();
+    persistRun();
     render();
   }
 
   function move(dir) {
-    if(!state.isPlaying || state.lock || state.over) return;
+    if(!state.isPlaying || state.lock || state.gate || state.winOpen || state.over) return;
     
     const vec = {
       ArrowUp:    {x:0, y:-1},
@@ -723,10 +829,6 @@
             els.best.textContent = config.best;
             localStorage.setItem('bewords-2048-best', config.best);
           }
-          if(blocker.val === 2048 && !state.won) {
-             state.won = true;
-             setTimeout(() => els.win.classList.add('show'), 200);
-          }
           moved = true;
           break; 
         } else {
@@ -738,11 +840,15 @@
 
     if(moved) {
       render();
+      addRandomTile();
+      saveState();
+      checkProgress();
+      showProgress();
+      persistRun();
+      const board = state;
       setTimeout(() => {
-        addRandomTile();
-        saveState();
+        if (state !== board) return;
         render();
-        checkOver();
         state.lock = false;
       }, 150);
     } else {
@@ -760,10 +866,11 @@
       }
     }
     state.over = true;
-    els.lose.classList.add('show');
+    reportRound();
   }
 
   window.addEventListener('keydown', e => {
+    if (state.gate || state.winOpen || state.over) return;
     if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)) {
       e.preventDefault();
       move(e.code);
@@ -792,24 +899,47 @@
   els.board.addEventListener('touchmove', e => e.preventDefault(), {passive:false});
 
   D.getElementById('playBtn').onclick = startGame;
-  D.getElementById('newGameBtn').onclick = startGame;
+  newGameButton.onclick = startGame;
   D.getElementById('retryWinBtn').onclick = startGame;
   D.getElementById('retryLoseBtn').onclick = startGame;
-  D.getElementById('contBtn').onclick = () => els.win.classList.remove('show');
-  D.getElementById('undoBtn').onclick = undo;
-  
-  D.getElementById('sizeSel').onchange = (e) => {
-    config.size = parseInt(e.target.value);
+  D.getElementById('contBtn').onclick = () => {
+    state.winOpen = false;
+    checkOver();
+    showProgress();
+    persistRun();
+  };
+  D.getElementById('milestoneQuiz').onclick = () => {
+    if (!state.gate) return;
+    GameLevelQuiz.open({ level: gameLevel + 1 }, () => {
+      gameLevel++;
+      state.gate = false;
+      checkProgress();
+      showProgress();
+      persistRun();
+    });
+  };
+  undoButton.onclick = undo;
+
+  sizeSelector.onchange = (e) => {
+    if (state.gate) return;
+    config.size = Number(e.target.value);
+    state = freshBoard();
+    els.score.textContent = '0';
     init();
+    render();
+    showProgress();
     els.start.classList.add('show');
-    state.isPlaying = false;
+    persistRun();
   };
 
   window.addEventListener('resize', () => {
      setTimeout(render, 100);
   });
 
+  restoreRun();
   init();
+  render();
+  showProgress();
 })();
 </script>
 </body>

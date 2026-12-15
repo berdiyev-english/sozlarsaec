@@ -560,7 +560,22 @@
             .btn-premium { padding: 10px 30px; font-size: 1.05rem; margin-bottom: 10px; }
             .btn-secondary { padding: 8px 20px; font-size: .9rem; }
         }
+        body {
+            --quiz-surface: #fff;
+            --quiz-ink: #2d3436;
+            --quiz-edge: #333;
+            --quiz-accent: #096fbd;
+            --quiz-shadow: #333;
+        }
+
+        #tile-quiz-hint {
+            margin: 0;
+            color: #485359;
+            font-size: .9rem;
+            font-weight: 700;
+        }
     </style>
+    <link rel="stylesheet" href="level-quiz.css">
 </head>
 <body>
 
@@ -809,7 +824,7 @@
                 </div>
             </div>
         </div>
-        <button class="btn-premium" id="btn-continue"><i class="fa-solid fa-play" data-fallback="▶"></i>ПРОДОЛЖИТЬ</button>
+        <button class="btn-premium" id="btn-continue"><i class="fa-solid fa-play" data-fallback="▶" aria-hidden="true"></i><span id="continue-label">ПРОДОЛЖИТЬ</span></button>
         <button class="btn-secondary" id="btn-new-game"><i class="fa-solid fa-bolt" data-fallback="⚡"></i>Новая игра</button>
     </div>
 
@@ -855,7 +870,8 @@
                             <div class="stat-label"><i class="fa-solid fa-trophy" data-fallback="🏆"></i>Рекорд</div>
                         </div>
                     </div>
-                    <button class="btn-next-level" id="btn-next">УРОВЕНЬ <span id="next-level-num">2</span><i class="fa-solid fa-angles-right arrow" data-fallback="→"></i></button>
+                    <p id="tile-quiz-hint"></p>
+                    <button type="button" class="btn-next-level" id="btn-next" aria-describedby="tile-quiz-hint">ПРОЙТИ КВИЗ<i class="fa-solid fa-angles-right arrow" data-fallback="→" aria-hidden="true"></i></button>
                     <div class="modal-link" id="m-menu-win"><i class="fa-solid fa-house" data-fallback="🏠"></i>В Меню</div>
                 </div>
             </div>
@@ -874,6 +890,7 @@
         </div>
     </div>
 
+    <script src="level-quiz.js"></script>
     <script>
         // ============ CONFIG ============
         const DOCK_SIZE = 7;
@@ -909,6 +926,7 @@
         let dock = [];
         let isLocked = false;
         let levelFinished = false;
+        let pendingWin = false;
         let sfxReady = false;
         const sfx = {};               // name -> {pool:[], idx:0, ok:bool}
 
@@ -1090,7 +1108,7 @@
         // ============ SAVE SYSTEM ============
         function saveProgress() {
             try {
-                const data = { level: currentLevel, score: score, bestScore: Math.max(score, bestScore), timestamp: Date.now() };
+                const data = { level: currentLevel, score, bestScore: Math.max(score, bestScore), pendingWin, timestamp: Date.now() };
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
                 const ind = document.getElementById('saveIndicator');
                 ind.classList.add('show'); setTimeout(() => ind.classList.remove('show'), 1500);
@@ -1101,7 +1119,10 @@
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (raw) {
                     const data = JSON.parse(raw);
-                    currentLevel = data.level||1; score = data.score||0; bestScore = data.bestScore||0;
+                    currentLevel = data.level || 1;
+                    score = data.score || 0;
+                    bestScore = data.bestScore || 0;
+                    pendingWin = data.pendingWin === true;
                     return true;
                 }
             } catch(e){} return false;
@@ -1110,10 +1131,13 @@
             loadProgress();
             document.getElementById('menu-level').textContent = currentLevel;
             document.getElementById('menu-best').textContent = bestScore;
+            document.getElementById('continue-label').textContent = pendingWin
+                ? `Открыть уровень ${currentLevel + 1}` : 'ПРОДОЛЖИТЬ';
         }
 
         // ============ NAVIGATION ============
         function showStartScreen() {
+            levelFinished = true;
             updateMenuStats();
             document.getElementById('start-screen').classList.remove('hidden');
             closeModal();
@@ -1124,13 +1148,45 @@
         function startGame(isNew) {
             unlockAudio();
             playSound('ui');
-            if (isNew) { currentLevel = 1; score = 0; saveProgress(); } else { loadProgress(); }
+            if (isNew) {
+                currentLevel = 1;
+                score = 0;
+                pendingWin = false;
+                saveProgress();
+            } else {
+                loadProgress();
+            }
             document.getElementById('start-screen').classList.add('hidden');
+            if (pendingWin) {
+                levelFinished = true;
+                document.getElementById('level-text').textContent = `Lv. ${currentLevel}`;
+                document.getElementById('score-text').textContent = score;
+                showWinModal(false);
+                nextLevel();
+                return;
+            }
             loadLevel();
         }
         function goHome() { playSound('ui'); saveProgress(); showStartScreen(); }
-        function nextLevel() { playSound('ui'); closeModal(); loadLevel(); }
-        function restartLevel() { playSound('ui'); closeModal(); score = Math.max(0, score - 50); saveProgress(); loadLevel(); }
+        function nextLevel() {
+            if (!pendingWin) return;
+            GameLevelQuiz.open({ level: currentLevel + 1 }, () => {
+                currentLevel++;
+                pendingWin = false;
+                saveProgress();
+                playSound('ui');
+                closeModal();
+                loadLevel();
+            });
+        }
+        function restartLevel() {
+            if (pendingWin) return;
+            playSound('ui');
+            closeModal();
+            score = Math.max(0, score - 50);
+            saveProgress();
+            loadLevel();
+        }
         function closeModal() {
             document.getElementById('gameModal').classList.remove('active', 'win', 'lose');
             document.getElementById('confettiContainer').innerHTML = '';
@@ -1138,6 +1194,7 @@
 
         // ============ LEVEL GEN ============
         function loadLevel() {
+            if (window.parent !== window) window.parent.postMessage('bewords:game-started', location.origin === 'null' ? '*' : location.origin);
             isLocked = false; levelFinished = false; dock = []; tiles = [];
             document.getElementById('level-text').textContent = `Lv. ${currentLevel}`;
             document.getElementById('score-text').textContent = score;
@@ -1328,27 +1385,31 @@
             const rem = tiles.filter(t => !t.inDock).length;
             if (rem === 0 && dock.length === 0) {
                 levelFinished = true;
-                playSound('win');
-                currentLevel++;
+                pendingWin = true;
                 saveProgress();
-                showWinModal(currentLevel - 1);
+                if (window.parent !== window) window.parent.postMessage('bewords:game-completed', location.origin === 'null' ? '*' : location.origin);
+                playSound('win');
+                showWinModal();
             } else if (dock.length >= DOCK_SIZE) {
                 levelFinished = true;
+                if (window.parent !== window) window.parent.postMessage('bewords:game-completed', location.origin === 'null' ? '*' : location.origin);
                 playSound('error');
                 showLoseModal();
             }
         }
 
-        function showWinModal(completedLvl) {
+        function showWinModal(animate = true) {
             const m = document.getElementById('gameModal');
             document.getElementById('win-content').style.display = 'block';
             document.getElementById('lose-content').style.display = 'none';
-            document.getElementById('completed-level').textContent = completedLvl;
-            document.getElementById('next-level-num').textContent = currentLevel;
+            document.getElementById('completed-level').textContent = currentLevel;
+            document.getElementById('tile-quiz-hint').textContent =
+                `Закрепи 3 слова, чтобы открыть уровень ${currentLevel + 1}.`;
             document.getElementById('modal-score').textContent = score;
             document.getElementById('modal-best').textContent = bestScore;
-            createConfetti();
             m.classList.add('active', 'win');
+            if (!animate) return;
+            createConfetti();
             setTimeout(() => {
                 document.getElementById('modal-score').classList.add('animated');
                 document.getElementById('modal-best').classList.add('animated');
@@ -1388,5 +1449,4 @@
             setTimeout(applyIconFallbacks, 1500);
         });
     </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a3a1be704d4a1b03',t:'MTc4OTI0NTgwMQ=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
